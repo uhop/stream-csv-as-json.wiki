@@ -53,7 +53,7 @@ The details of the stream of tokens are described later.
   * `packStrings` specifies, if we need to pack strings and send them as a value.
   * More details in the section below.
 * Streaming options control sending unpacked values. They have no default values. It is here mostly for consistency with `stream-json`.
-  * `streamValues` serves as the initial value for other three options described above.
+  * `streamValues` serves as the initial value for other three options described above. It is here for consistency with `stream-json`.
   * `streamStrings` specifies, if we need to send items related to unpacked strings.
   * More details in the section below.
 
