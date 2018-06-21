@@ -34,7 +34,7 @@ chain([
 
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following optional custom flags are recognized, which can be truthy or falsy with no default value:
 
-* `useValues` serves as the initial value for selecting packed or streamed values of strings.
+* `useValues` serves as the initial value for selecting packed or streamed values of strings. It is here for consistency with `stream-json`.
 * `useStringValues` specifies, if we need to use packed strings or streamed ones.
 
 By default `Stringer` converts chunks to strings and outputs them. But it is possible to force it to use packed values instead of streamed chunks, providing that an upstream sends packed values. In some cases, when no streamed chunks are present in a token stream, we have to force the use of values.
