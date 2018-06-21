@@ -56,7 +56,7 @@ Classes and functions to make streaming data processing enjoyable:
     fs.createWriteStream('edited.csv.gz')
   ]);
   ```
-* [AsObjects](AsObjects) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a stream produced by `Parser` (a row as an array of string values), uses the first row as a header, and reformats array as objects using header values as keys for corresponding columns.
+* [AsObjects](AsObjects) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a stream produced by `Parser` (a row as an array of string values), uses the first row as a header, and reformats array as objects using header values as keys for corresponding fields.
   ```js
   const {asObjects} = require('stream-csv-as-json/AsObjects');
 
