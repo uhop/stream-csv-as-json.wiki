@@ -33,7 +33,7 @@ const {parser} = require('stream-csv-as-json');
 const pipeline = fs.createReadStream('data.csv').pipe(parser());
 ```
 
-Each row is logically represented in [JSON tokens](Parser#stream-of-tokens) as an array of string values.
+Each row is logically represented by [JSON tokens](Parser#stream-of-tokens) as an array of string values.
 
 A stream produced by the CSV parser is compliant with the JSON token stream. All data processing facilities of [stream-json](https://www.npmjs.com/package/stream-json) can be used on it: filters, streamers, and so on.
 
