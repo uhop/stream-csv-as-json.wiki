@@ -1,3 +1,28 @@
+# Dashboard
+
+[![Node.js CI][node-ci-img]][node-ci-url]
+[![NPM version][npm-img]][npm-url]
+[![TypeScript definitions on DefinitelyTyped][definitelytyped-img]][definitelytyped-url]
+
+[![Known Vulnerabilities][snyk-img]][snyk-url]
+[![Dependencies][deps-img]][deps-url]
+[![devDependencies][dev-deps-img]][dev-deps-url]
+
+[npm-img]:      https://img.shields.io/npm/v/stream-csv-as-json.svg
+[npm-url]:      https://npmjs.org/package/stream-csv-as-json
+[deps-img]:     https://img.shields.io/david/uhop/stream-csv-as-json.svg
+[deps-url]:     https://david-dm.org/uhop/stream-csv-as-json
+[dev-deps-img]: https://img.shields.io/david/dev/uhop/stream-csv-as-json.svg
+[dev-deps-url]: https://david-dm.org/uhop/stream-csv-as-json?type=dev
+[definitelytyped-img]: https://img.shields.io/badge/DefinitelyTyped-.d.ts-blue.svg
+[definitelytyped-url]: https://definitelytyped.org
+[node-ci-img]:  https://github.com/uhop/stream-csv-as-json/workflows/Node.js%20CI/badge.svg?branch=master
+[node-ci-url]:  https://github.com/uhop/stream-csv-as-json/actions?query=workflow%3A%22Node.js+CI%22
+[snyk-img]:     https://snyk.io/test/github/uhop/stream-csv-as-json/badge.svg?targetFile=package.json
+[snyk-url]:     https://snyk.io/test/github/uhop/stream-csv-as-json?targetFile=package.json
+
+# About
+
 `stream-csv-as-json` is a minimal micro-library, which provides a set of light-weight stream components to process huge CSV files with a minimal memory footprint. It is a companion library for [stream-json](https://www.npmjs.com/package/stream-json), fully compatible with it, and can use advanced features provided by that library.
 
 It can:
