@@ -70,7 +70,7 @@ const pipeline = chain([
 
 let rowCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++rowCounter);
-pipeline.on('end', console.log(`Found ${rowCounter} rows.`));
+pipeline.on('end', () => console.log(`Found ${rowCounter} rows.`));
 ```
 
 ### `make.Constructor`
@@ -96,5 +96,5 @@ const pipeline = fs.createReadStream('sample.csv')
 
 let rowCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++rowCounter);
-pipeline.on('end', console.log(`Found ${rowCounter} rows.`));
+pipeline.on('end', () => console.log(`Found ${rowCounter} rows.`));
 ```
