@@ -1,4 +1,4 @@
-`AsObjects` converts a token stream of arrays representing individual rows into a token stream of objects using the first row as a list of field names.
+`AsObjects` converts a stream of arrays representing individual rows into a token stream of objects using the first row as a list of field names.
 
 `AsObjects` is based on [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform). It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) transforming a token stream produced by a parser or filters.
 
