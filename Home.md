@@ -54,9 +54,9 @@ pipeline.on('data', token => console.log(token));
 | Component                              | Import path                               | Description                                           |
 | -------------------------------------- | ----------------------------------------- | ----------------------------------------------------- |
 | [parser](parser)                       | `stream-csv-as-json/parser.js`            | Streaming CSV parser producing `{name, value}` tokens |
-| [as-objects](as-objects)               | `stream-csv-as-json/as-objects.js`        | Header row → object token stream                      |
+| [as-objects](as‐objects)               | `stream-csv-as-json/as-objects.js`        | Header row → object token stream                      |
 | [stringer](stringer)                   | `stream-csv-as-json/stringer.js`          | Token stream → CSV text                               |
-| [utils/with-parser](utils-with-parser) | `stream-csv-as-json/utils/with-parser.js` | CSV-specific withParser utility                       |
+| [utils/with-parser](utils‐with‐parser) | `stream-csv-as-json/utils/with-parser.js` | CSV-specific withParser utility                       |
 | [Main module](Main-module)             | `stream-csv-as-json`                      | Parser + `emit()` for event-based processing          |
 
 Each component is a factory function: call it to get a flushable function for use in `chain()`, or use `.asStream()` to get a Duplex stream.
@@ -76,7 +76,7 @@ The parser represents CSV as a stream of `{name, value}` tokens:
 
 By default both streamed (`startString`/`stringChunk`/`endString`) and packed (`stringValue`) tokens are emitted. This is controlled by packing and streaming options — see [parser](parser) for details.
 
-After [as-objects](as-objects), additional tokens appear:
+After [as-objects](as‐objects), additional tokens appear:
 
 | Token         | Value  | Meaning                      |
 | ------------- | ------ | ---------------------------- |
@@ -132,7 +132,7 @@ See [Migration from 1.x to 2.x](Migration-from-1.x-to-2.x) for a detailed guide 
 
 ## V1 documentation
 
-Documentation for the 1.x API is preserved with a `V1-` prefix:
+Documentation for the 1.x API is preserved with a `V1` prefix:
 [V1-Home](V1-Home) · [V1-Parser](V1-Parser) · [V1-AsObjects](V1-AsObjects) · [V1-Stringer](V1-Stringer) · [V1-Main-module](V1-Main-module) · [V1-Performance](V1-Performance)
 
 ## Credits

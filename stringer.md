@@ -70,7 +70,7 @@ In value mode, streamed tokens (`startString`/`stringChunk`/`endString`) are ign
 
 - Fields are separated by the configured `separator` (default: `,`).
 - Rows are terminated with `\r\n`.
-- Object tokens (`startObject`, `endObject`, `startKey`, `endKey`, `keyValue`) are silently ignored, so you can safely pipe [as-objects](as-objects) output through `stringer`.
+- Object tokens (`startObject`, `endObject`, `startKey`, `endKey`, `keyValue`) are silently ignored, so you can safely pipe [as-objects](as‐objects) output through `stringer`.
 
 ## API summary
 
