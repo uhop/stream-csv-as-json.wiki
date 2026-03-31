@@ -1,60 +1,64 @@
-The main module returns a factory function, which produces instances of [Parser](Parser) decorated with [stream-json](https://www.npmjs.com/package/stream-json)'s [emit()](<https://github.com/uhop/stream-json/wiki/emit()>).
+# Main module
 
-# Introduction
+The main module creates a [parser](parser) Duplex stream decorated with `emit()` from [stream-json](https://www.npmjs.com/package/stream-json). This lets you listen for token types as named events instead of inspecting `data` objects.
 
-```js
-const makeParser = require('stream-csv-as-json');
-const fs = require('fs');
-
-const pipeline = fs.createReadStream('sample.csv').pipe(makeParser());
-
-let rowCounter = 0;
-pipeline.on('startArray', () => ++rowCounter);
-pipeline.on('end', console.log(`Found ${rowCounter} rows.`));
-```
-
-# API
-
-The returned factory function takes one optional argument: [options](Parser#constructoroptions), and returns a new instance of `Parser`.
-
-The whole implementation of this function is very simple:
+## Import
 
 ```js
-const make = options => emit(new Parser(options));
+const make = require('stream-csv-as-json');
 ```
 
-## Static methods and properties
-
-### `parser(options)`
-
-It is set to [Parser.parser()](Parser#parseroptions-and-makeoptions).
-
-Note that instances produced with `parser()` are not decorated by [emit()](<https://github.com/uhop/stream-json/wiki/emit()>). You may want to use it in order to avoid a possible overhead.
+The `parser` factory is also available as a named export:
 
 ```js
 const {parser} = require('stream-csv-as-json');
-const fs = require('fs');
-
-const pipeline = fs.createReadStream('sample.csv').pipe(parser());
-
-let rowCounter = 0;
-pipeline.on('data', data => data.name === 'startArray' && ++rowCounter);
-pipeline.on('end', console.log(`Found ${rowCounter} rows.`));
 ```
 
-### `Parser`
+## Usage
 
-It is set to [Parser](Parser).
-
-Note that instances produced with `new Parser()` are not decorated by [emit()](<https://github.com/uhop/stream-json/wiki/emit()>). You may want to use it in order to avoid a possible overhead.
+### Event-based processing
 
 ```js
-const {Parser} = require('stream-csv-as-json');
-const fs = require('fs');
+const make = require('stream-csv-as-json');
+const fs = require('node:fs');
 
-const pipeline = fs.createReadStream('sample.csv').pipe(new Parser());
+const stream = make();
 
-let rowCounter = 0;
-pipeline.on('data', data => data.name === 'startArray' && ++rowCounter);
-pipeline.on('end', console.log(`Found ${rowCounter} rows.`));
+let rowCount = 0;
+stream.on('startArray', () => ++rowCount);
+stream.on('stringValue', val => console.log('field:', val));
+stream.on('end', () => console.log(`${rowCount} rows`));
+
+fs.createReadStream('data.csv').pipe(stream);
 ```
+
+### Using `parser` without `emit()`
+
+If you don't need named events and prefer the `data` event with token objects, use `parser` directly — this avoids the small overhead of `emit()`:
+
+```js
+const {parser} = require('stream-csv-as-json');
+const fs = require('node:fs');
+
+const pipeline = fs.createReadStream('data.csv').pipe(parser.asStream());
+
+pipeline.on('data', token => console.log(token.name, token.value));
+```
+
+Or use it as a function in a `chain()` pipeline:
+
+```js
+const chain = require('stream-chain');
+
+chain([fs.createReadStream('data.csv'), parser(), token => console.log(token)]);
+```
+
+## API
+
+### `make(options)`
+
+Takes optional [parser options](parser#options) and returns a Duplex stream with `emit()` applied. The stream emits named events for each token type (`startArray`, `endArray`, `startString`, `endString`, `stringChunk`, `stringValue`).
+
+### `make.parser`
+
+The [parser](parser) factory function. Equivalent to `require('stream-csv-as-json/parser.js')`.

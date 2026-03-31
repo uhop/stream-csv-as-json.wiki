@@ -1,0 +1,81 @@
+# Stringer
+
+`stringer` converts a CSV token stream back into CSV text. If [parser](parser) is analogous to `JSON.parse()`, then `stringer` is analogous to `JSON.stringify()` — but for CSV.
+
+`stringer(options)` is a factory function returning a flushable function for use in [stream-chain](https://www.npmjs.com/package/stream-chain) pipelines.
+
+## Import
+
+```js
+const stringer = require('stream-csv-as-json/stringer.js');
+```
+
+## Usage
+
+Round-trip a CSV file (parse and re-emit):
+
+```js
+const chain = require('stream-chain');
+const {parser} = require('stream-csv-as-json');
+const stringer = require('stream-csv-as-json/stringer.js');
+const fs = require('node:fs');
+
+chain([fs.createReadStream('input.csv'), parser(), stringer(), fs.createWriteStream('output.csv')]);
+```
+
+Value mode with smarter quoting:
+
+```js
+chain([
+  fs.createReadStream('input.csv'),
+  parser({packValues: true, streamValues: false}),
+  stringer({useStringValues: true}),
+  fs.createWriteStream('output.csv')
+]);
+```
+
+## Options
+
+All options are optional.
+
+| Option            | Type    | Default | Description                                         |
+| ----------------- | ------- | ------- | --------------------------------------------------- |
+| `useStringValues` | boolean | `false` | Use `stringValue` tokens instead of streamed tokens |
+| `useValues`       | boolean | —       | Alias for `useStringValues`                         |
+| `separator`       | string  | `','`   | Field separator character                           |
+
+## Modes
+
+### Stream mode (default)
+
+Consumes `startString`/`stringChunk`/`endString` tokens. **Always quotes** every field (wraps in `"`), escaping `"` as `""`. This is the safest mode — it preserves all values exactly.
+
+When `useStringValues` is `false`, `stringValue` tokens are ignored. This is the correct mode when the upstream emits both streamed and packed tokens (the parser default).
+
+### Value mode
+
+When `useStringValues` is `true`, consumes `stringValue` tokens instead. **Quotes only when necessary** — when a field value contains the separator, `"`, `\r`, or `\n`. This produces cleaner output but requires the upstream to emit packed values.
+
+In value mode, streamed tokens (`startString`/`stringChunk`/`endString`) are ignored.
+
+### Choosing a mode
+
+| Parser options                            | Stringer options          | Result                                |
+| ----------------------------------------- | ------------------------- | ------------------------------------- |
+| `{}` (default)                            | `{}` (default)            | Stream mode — always-quoted output    |
+| `{packValues: true, streamValues: false}` | `{useStringValues: true}` | Value mode — smart quoting            |
+| `{packValues: false}`                     | `{}`                      | Stream mode — no packed values needed |
+
+## Output format
+
+- Fields are separated by the configured `separator` (default: `,`).
+- Rows are terminated with `\r\n`.
+- Object tokens (`startObject`, `endObject`, `startKey`, `endKey`, `keyValue`) are silently ignored, so you can safely pipe [as-objects](as-objects) output through `stringer`.
+
+## API summary
+
+| Name                         | Returns            | Description                                          |
+| ---------------------------- | ------------------ | ---------------------------------------------------- |
+| `stringer(options)`          | flushable function | For use in `chain()`                                 |
+| `stringer.asStream(options)` | Duplex stream      | Writable: object mode, Readable: text mode           |
+| `stringer.stringer`          | self-reference     | For destructuring: `const {stringer} = require(...)` |

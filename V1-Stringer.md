@@ -1,6 +1,6 @@
 `Stringer` is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a token stream and converts it to text representing a CSV file. It is very useful when you want to edit a stream with filters and a custom code, and save it back to a file.
 
-If [Parser](Parser) corresponds to [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse), then `Stringer` corresponds to [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) but for CSV.
+If [Parser](V1-Parser) corresponds to [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse), then `Stringer` corresponds to [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) but for CSV.
 
 This `Stringer` was modeled after [stream-json](https://www.npmjs.com/package/stream-json)'s [Stringer](https://github.com/uhop/stream-json/wiki/Stringer). Its options and the behavior is compatible.
 
@@ -80,7 +80,7 @@ Constructor property of `make()` (and `stringer()`) is set to `Stringer`. It can
 
 `withParser()` takes one argument:
 
-- `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
+- `options` is an object described in [Parser's options](V1-Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
 
 It returns a stream produced by [stream-chain](https://www.npmjs.com/package/stream-chain), which wraps the pipeline. The most important utility of `withParser()` is that it correctly sets object modes of the returned stream: object mode for the [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) part and text mode for the [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) part.
 

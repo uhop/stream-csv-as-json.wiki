@@ -78,7 +78,7 @@ In short:
   - If streaming values is on, it is always `startString`, then 0 or more `stringChunk` tokens, then `endString`.
   - If packing is on, `stringValue` is sent out.
 
-Some CSV files come with a header, which lists column names. In this case, it is possible to translate arrays to objects with corresponding column names as keys. [AsObjects](AsObjects) is the filter, which does it.
+Some CSV files come with a header, which lists column names. In this case, it is possible to translate arrays to objects with corresponding column names as keys. [AsObjects](V1-AsObjects) is the filter, which does it.
 
 ### Packing options
 

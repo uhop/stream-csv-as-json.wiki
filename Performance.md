@@ -1,3 +1,12 @@
-This toolkit is used to process huge files. As such even a millisecond per operation can add up to minutes and hours. For example, a microsecond over 1 billion operations will add ~16.5 minutes. A millisecond over 1 billion operations will add ~11.5 **days**. That's why the performance considerations played the major role in design and implementation of `stream-csv-as-json`.
+# Performance
 
-The list of best practices for users of the toolkit and its companion [stream-json](https://www.npmjs.com/package/stream-json) can be found in [stream-json's Performance document](https://github.com/uhop/stream-json/wiki/Performance). Pay special attention to options named similarly &mdash; they are there for the same performance tweaking in both toolkits.
+`stream-csv-as-json` is designed to process huge files. Even a microsecond per operation adds up: over 1 billion operations, a microsecond becomes ~16.5 minutes; a millisecond becomes ~11.5 **days**.
+
+## Tips
+
+- **Disable streaming if you only need packed values.** Use `{packValues: true, streamValues: false}` to emit only `stringValue` tokens. This halves the number of tokens flowing through the pipeline.
+- **Disable packing if you only need streamed chunks.** Use `{packValues: false}` to skip accumulating complete values. Useful when processing fields piece-wise.
+- **Use value mode in Stringer** (`{useStringValues: true}`) together with pack-only parsing for the most efficient round-trip.
+- **Keep pipelines short.** Every component adds overhead. Combine logic into a single function where possible.
+
+For general stream pipeline performance advice, see [stream-json's Performance document](https://github.com/uhop/stream-json/wiki/Performance). The same principles apply — options named similarly exist for the same tuning purposes in both toolkits.
