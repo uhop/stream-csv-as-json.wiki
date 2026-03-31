@@ -146,11 +146,12 @@ chain([fs.createReadStream('data.csv'), parser(), asObjects(), streamValues(), (
 const chain = require('stream-chain');
 const {parser} = require('stream-csv-as-json');
 const asObjects = require('stream-csv-as-json/as-objects.js');
+const streamValues = require('stream-json/streamers/stream-values.js');
 
-chain([fs.createReadStream('data.csv'), parser(), asObjects()]);
+chain([fs.createReadStream('data.csv'), parser(), asObjects(), streamValues(), ({value}) => console.log(value)]);
 ```
 
-Components are now plain functions — they work directly in `chain()` without needing `streamValues()` to assemble objects. The token stream is the same, so `stream-json` utilities still work if you need them.
+Components are now plain functions instead of Transform classes, but the pipeline still produces a token stream. You still need `streamValues()` (or `Assembler`) to assemble tokens into JavaScript objects — only the import paths and instantiation style have changed.
 
 ## Options unchanged
 
