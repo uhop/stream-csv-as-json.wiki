@@ -48,14 +48,14 @@ The details of the stream of tokens are described later.
 
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
 
-* Packing options control packing values. They have no default values.
-  * `packValues` serves as the initial value for packing strings. It is here mostly for consistency with `stream-json`.
-  * `packStrings` specifies, if we need to pack strings and send them as a value.
-  * More details in the section below.
-* Streaming options control sending unpacked values. They have no default values. It is here mostly for consistency with `stream-json`.
-  * `streamValues` serves as the initial value for streaming strings. It is here for consistency with `stream-json`.
-  * `streamStrings` specifies, if we need to send items related to unpacked strings.
-  * More details in the section below.
+- Packing options control packing values. They have no default values.
+  - `packValues` serves as the initial value for packing strings. It is here mostly for consistency with `stream-json`.
+  - `packStrings` specifies, if we need to pack strings and send them as a value.
+  - More details in the section below.
+- Streaming options control sending unpacked values. They have no default values. It is here mostly for consistency with `stream-json`.
+  - `streamValues` serves as the initial value for streaming strings. It is here for consistency with `stream-json`.
+  - `streamStrings` specifies, if we need to send items related to unpacked strings.
+  - More details in the section below.
 
 By default, `Parser` follows the CSV format ([RFC 4180: Common Format and MIME Type for Comma-Separated Values (CSV) Files](http://tools.ietf.org/html/rfc4180)), streams all values by chunks and individual (packed) values.
 
@@ -63,20 +63,20 @@ By default, `Parser` follows the CSV format ([RFC 4180: Common Format and MIME T
 
 The stream of tokens is defined in `stream-json`'s [Parser documentation](https://github.com/uhop/stream-json/wiki/Parser#stream-of-tokens). The CSV parser uses a subset of those tokens:
 
-* `startArray` indicates that a row is started.
-* `startString` indicates that a value is about to start.
-* `stringChunk` carries a piece of a value as a string. 0 or more chunks is allowed.
-* `endString` indicates that a value is finished.
-* `stringValue` is a total value of a string that precedes it.
-* `endArray` indicates that a row has finished.
+- `startArray` indicates that a row is started.
+- `startString` indicates that a value is about to start.
+- `stringChunk` carries a piece of a value as a string. 0 or more chunks is allowed.
+- `endString` indicates that a value is finished.
+- `stringValue` is a total value of a string that precedes it.
+- `endArray` indicates that a row has finished.
 
 In short:
 
-* a CSV file may have 0 or more rows,
-* each row is represented as an array of string values,
-* each value is a string:
-  * If streaming values is on, it is always `startString`, then 0 or more `stringChunk` tokens, then `endString`.
-  * If packing is on, `stringValue` is sent out.
+- a CSV file may have 0 or more rows,
+- each row is represented as an array of string values,
+- each value is a string:
+  - If streaming values is on, it is always `startString`, then 0 or more `stringChunk` tokens, then `endString`.
+  - If packing is on, `stringValue` is sent out.
 
 Some CSV files come with a header, which lists column names. In this case, it is possible to translate arrays to objects with corresponding column names as keys. [AsObjects](AsObjects) is the filter, which does it.
 
@@ -86,44 +86,45 @@ Some CSV files come with a header, which lists column names. In this case, it is
 
 Internally a value packing is controlled by a flag:
 
-* By default, this flag is `true`.
-* If `packValues` is set, it is assigned to each flag. This option is here for consistency with `stream-json`.
-* If `packString` is set, it is assigned to the flag.
+- By default, this flag is `true`.
+- If `packValues` is set, it is assigned to each flag. This option is here for consistency with `stream-json`.
+- If `packString` is set, it is assigned to the flag.
 
 Examples:
 
-|Supplied options                        |`packStrings`|
-|----------------------------------------|-------------|
-|`{}`                                    |`true`       |
-|`{packValues: false}`                   |`false`      |
-|`{packValues: false, packStrings: true}`|`true`       |
-|`{packStrings: true, packValues: false}`|`true`       |
-|`{packStrings: false}`                  |`false`      |
+| Supplied options                         | `packStrings` |
+| ---------------------------------------- | ------------- |
+| `{}`                                     | `true`        |
+| `{packValues: false}`                    | `false`       |
+| `{packValues: false, packStrings: true}` | `true`        |
+| `{packStrings: true, packValues: false}` | `true`        |
+| `{packStrings: false}`                   | `false`       |
 
 ### Streaming options
 
 `Parser` can optionally skip streaming strings for optimization purposes, if a corresponding packing option is enabled. It means that only three configurations are supported for values and keys:
-* The default: `startString`, 0 or more `stringChunk`, `endString`, `stringValue`.
-* `packStrings` is `false`: `startString`, 0 or more `stringChunk`, `endString`.
-* `packStrings` is `true`, `streamStrings` is `false`: `stringValue`.
+
+- The default: `startString`, 0 or more `stringChunk`, `endString`, `stringValue`.
+- `packStrings` is `false`: `startString`, 0 or more `stringChunk`, `endString`.
+- `packStrings` is `true`, `streamStrings` is `false`: `stringValue`.
 
 Internally a value streaming is controlled by a flag:
-* By default, this flag is `true`.
-* If `streamValues` is set, it is assigned to each flag. This option is here for consistency with `stream-json`.
-* If `streamStrings` is set, it is assigned to the flag.
-* If `packStrings` is `false`, it is set to `true`.
 
+- By default, this flag is `true`.
+- If `streamValues` is set, it is assigned to each flag. This option is here for consistency with `stream-json`.
+- If `streamStrings` is set, it is assigned to the flag.
+- If `packStrings` is `false`, it is set to `true`.
 
 Examples:
 
-|Supplied options                                              |`streamStrings`|
-|--------------------------------------------------------------|---------------|
-|`{}`                                                          |`true`         |
-|`{packValues: true, streamValues: false}`                     |`false`        |
-|`{packStrings: true, streamStrings: false}`                   |`false`        |
-|`{packStrings: false, streamStrings: false}`                  |`true`         |
-|`{packValues: true, streamValues: false, streamStrings: true}`|`true`         |
-|`{streamStrings: false}`                                      |`false`        |
+| Supplied options                                               | `streamStrings` |
+| -------------------------------------------------------------- | --------------- |
+| `{}`                                                           | `true`          |
+| `{packValues: true, streamValues: false}`                      | `false`         |
+| `{packStrings: true, streamStrings: false}`                    | `false`         |
+| `{packStrings: false, streamStrings: false}`                   | `true`          |
+| `{packValues: true, streamValues: false, streamStrings: true}` | `true`          |
+| `{streamStrings: false}`                                       | `false`         |
 
 ## Static methods and properties
 
@@ -132,15 +133,12 @@ Examples:
 `make()` and `parser()` are two aliases of the factory function. It takes `options` described above, and return a new instance of `Parser`. `parser()` helps to reduce a boilerplate when creating data processing pipelines:
 
 ```js
-const {chain}  = require('stream-chain');
+const {chain} = require('stream-chain');
 const {parser} = require('stream-csv-as-json/Parser');
 
 const fs = require('fs');
 
-const pipeline = chain([
-  fs.createReadStream('sample.csv'),
-  parser()
-]);
+const pipeline = chain([fs.createReadStream('sample.csv'), parser()]);
 
 let rowCounter = 0;
 pipeline.on('data', data => data.name === 'startArray' && ++rowCounter);

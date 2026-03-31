@@ -8,18 +8,18 @@
 [![Dependencies][deps-img]][deps-url]
 [![devDependencies][dev-deps-img]][dev-deps-url]
 
-[npm-img]:      https://img.shields.io/npm/v/stream-csv-as-json.svg
-[npm-url]:      https://npmjs.org/package/stream-csv-as-json
-[deps-img]:     https://img.shields.io/david/uhop/stream-csv-as-json.svg
-[deps-url]:     https://david-dm.org/uhop/stream-csv-as-json
+[npm-img]: https://img.shields.io/npm/v/stream-csv-as-json.svg
+[npm-url]: https://npmjs.org/package/stream-csv-as-json
+[deps-img]: https://img.shields.io/david/uhop/stream-csv-as-json.svg
+[deps-url]: https://david-dm.org/uhop/stream-csv-as-json
 [dev-deps-img]: https://img.shields.io/david/dev/uhop/stream-csv-as-json.svg
 [dev-deps-url]: https://david-dm.org/uhop/stream-csv-as-json?type=dev
 [definitelytyped-img]: https://img.shields.io/badge/DefinitelyTyped-.d.ts-blue.svg
 [definitelytyped-url]: https://definitelytyped.org
-[node-ci-img]:  https://github.com/uhop/stream-csv-as-json/workflows/Node.js%20CI/badge.svg?branch=master
-[node-ci-url]:  https://github.com/uhop/stream-csv-as-json/actions?query=workflow%3A%22Node.js+CI%22
-[snyk-img]:     https://snyk.io/test/github/uhop/stream-csv-as-json/badge.svg?targetFile=package.json
-[snyk-url]:     https://snyk.io/test/github/uhop/stream-csv-as-json?targetFile=package.json
+[node-ci-img]: https://github.com/uhop/stream-csv-as-json/workflows/Node.js%20CI/badge.svg?branch=master
+[node-ci-url]: https://github.com/uhop/stream-csv-as-json/actions?query=workflow%3A%22Node.js+CI%22
+[snyk-img]: https://snyk.io/test/github/uhop/stream-csv-as-json/badge.svg?targetFile=package.json
+[snyk-url]: https://snyk.io/test/github/uhop/stream-csv-as-json?targetFile=package.json
 
 # About
 
@@ -27,17 +27,17 @@
 
 It can:
 
-* Parse CSV files compliant with [RFC 4180: Common Format and MIME Type for Comma-Separated Values (CSV) Files](http://tools.ietf.org/html/rfc4180).
-  * Properly handles values with newlines in them.
-  * Supports a relaxed definition of "newline".
-  * Supports a customizable separator.
-* Parse CSV files far exceeding available memory.
-  * Even individual primitive data items (strings) can be streamed piece-wise.
-  * Processing humongous files can take minutes and even hours. Shaving even a microsecond from each operation can save a lot of time waiting for results. That's why all `stream-csv-as-json` and `stream-json` components were meticulously optimized.
-    * See [Performance](Performance) for hints on speeding pipelines up.
-* Stream using a SAX-inspired event-based API.
-* Provide utilities to handle huge database dumps.
-* Follows conventions of a no-dependency micro-library [stream-chain](https://www.npmjs.com/package/stream-chain).
+- Parse CSV files compliant with [RFC 4180: Common Format and MIME Type for Comma-Separated Values (CSV) Files](http://tools.ietf.org/html/rfc4180).
+  - Properly handles values with newlines in them.
+  - Supports a relaxed definition of "newline".
+  - Supports a customizable separator.
+- Parse CSV files far exceeding available memory.
+  - Even individual primitive data items (strings) can be streamed piece-wise.
+  - Processing humongous files can take minutes and even hours. Shaving even a microsecond from each operation can save a lot of time waiting for results. That's why all `stream-csv-as-json` and `stream-json` components were meticulously optimized.
+    - See [Performance](Performance) for hints on speeding pipelines up.
+- Stream using a SAX-inspired event-based API.
+- Provide utilities to handle huge database dumps.
+- Follows conventions of a no-dependency micro-library [stream-chain](https://www.npmjs.com/package/stream-chain).
 
 It was meant to be a set of building blocks for data processing pipelines organized around CSV, JSON and JavaScript objects. Users can easily create their own "blocks" using provided facilities.
 
@@ -47,7 +47,7 @@ This is an overview, which can be used as a cheat sheet. Click on individual com
 
 ## The main module
 
-[The main module](Main-module) returns a factory function, which produces instances of [Parser](wiki/Parser) decorated with [emit()](https://github.com/uhop/stream-json/wiki/emit()).
+[The main module](Main-module) returns a factory function, which produces instances of [Parser](wiki/Parser) decorated with [emit()](<https://github.com/uhop/stream-json/wiki/emit()>).
 
 ## `Parser`
 
@@ -66,10 +66,11 @@ A stream produced by the CSV parser is compliant with the JSON token stream. All
 
 Classes and functions to make streaming data processing enjoyable:
 
-* [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to the CSV format. It is very useful when you want to edit a stream with filters and a custom code, and save it back to a file.
+- [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to the CSV format. It is very useful when you want to edit a stream with filters and a custom code, and save it back to a file.
+
   ```js
   const {stringer} = require('stream-csv-as-json/Stringer');
-  const {pick}     = require('stream-json/filters/Pick');
+  const {pick} = require('stream-json/filters/Pick');
 
   chain([
     fs.createReadStream('data.csv.gz'),
@@ -81,7 +82,9 @@ Classes and functions to make streaming data processing enjoyable:
     fs.createWriteStream('edited.csv.gz')
   ]);
   ```
-* [AsObjects](AsObjects) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a stream produced by `Parser` (a row as an array of string values), uses the first row as a header, and reformats array as objects using header values as keys for corresponding fields.
+
+- [AsObjects](AsObjects) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a stream produced by `Parser` (a row as an array of string values), uses the first row as a header, and reformats array as objects using header values as keys for corresponding fields.
+
   ```js
   const {asObjects} = require('stream-csv-as-json/AsObjects');
 
