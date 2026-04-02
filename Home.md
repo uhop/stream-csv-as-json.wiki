@@ -5,8 +5,8 @@
 
 [npm-img]: https://img.shields.io/npm/v/stream-csv-as-json.svg
 [npm-url]: https://npmjs.org/package/stream-csv-as-json
-[node-ci-img]: https://github.com/uhop/stream-csv-as-json/workflows/Node.js%20CI/badge.svg?branch=master
-[node-ci-url]: https://github.com/uhop/stream-csv-as-json/actions?query=workflow%3A%22Node.js+CI%22
+[node-ci-img]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml/badge.svg
+[node-ci-url]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml
 
 `stream-csv-as-json` is a micro-library of Node.js stream components for creating custom CSV processing pipelines with a minimal memory footprint. It can parse CSV files far exceeding available memory by streaming individual primitives using a SAX-inspired token API.
 
