@@ -75,7 +75,9 @@ Both `packValues`/`packStrings` and `streamValues`/`streamStrings` follow the sa
 
 ## Token stream
 
-Each row is an array of string values:
+The parser produces a stream of `{name, value}` tokens using the **same protocol as `stream-json`**. This means the output is fully compatible with `stream-json` utilities — you can use filters, streamers, and other components downstream.
+
+Each row is represented as an array of string values:
 
 ```
 startArray

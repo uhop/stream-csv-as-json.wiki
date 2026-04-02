@@ -12,6 +12,8 @@
 
 It is a companion library for [stream-json](https://www.npmjs.com/package/stream-json) and [stream-chain](https://www.npmjs.com/package/stream-chain), fully compatible with them. All components are factory functions returning flushable closures, composed via `stream-chain`.
 
+The parser produces `{name, value}` tokens that are **fully compatible with the `stream-json` token protocol**. This means you can use `stream-json` utilities downstream — filters, streamers (like `streamValues`), and other components work seamlessly with CSV token streams.
+
 ## Features
 
 - Parse CSV files compliant with [RFC 4180](http://tools.ietf.org/html/rfc4180) — quoted fields, embedded newlines, `\r\n` and `\n` line endings.
@@ -148,6 +150,33 @@ stream.on('startArray', () => console.log('row started'));
 stream.on('stringValue', val => console.log('field:', val));
 fs.createReadStream('data.csv').pipe(stream);
 ```
+
+## Ecosystem integration
+
+Because the parser produces tokens compatible with `stream-json`, you can use `stream-json` utilities downstream:
+
+```js
+import fs from 'node:fs';
+import chain from 'stream-chain';
+import {parser} from 'stream-csv-as-json';
+import asObjects from 'stream-csv-as-json/as-objects.js';
+import streamValues from 'stream-json/streamers/stream-values.js';
+
+// Convert CSV rows to actual JavaScript objects
+chain([
+  fs.createReadStream('data.csv'),
+  parser(),
+  asObjects(),
+  streamValues(),
+  ({value}) => console.log(value) // {name: 'John', age: '30', ...}
+]);
+```
+
+Available `stream-json` utilities that work with CSV token streams:
+
+- **streamers**: `streamValues` — assembles tokens into complete values
+- **filters**: `Filter`, `Pick`, `Ignore` — filter the token stream
+- **utils**: `emit` — emits named events for each token type (used by the main module)
 
 ## Performance
 
