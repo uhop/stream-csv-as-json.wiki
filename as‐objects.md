@@ -1,4 +1,4 @@
-# AsObjects
+# asObjects
 
 `asObjects` converts a token stream of arrays (rows) into a token stream of objects, using the first row as field names.
 

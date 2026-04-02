@@ -1,4 +1,4 @@
-# Parser
+# parser
 
 The parser is the core of the package. It consumes CSV text and produces a stream of `{name, value}` tokens using a SAX-inspired protocol compatible with [stream-json](https://www.npmjs.com/package/stream-json).
 

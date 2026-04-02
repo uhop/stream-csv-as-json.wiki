@@ -1,4 +1,4 @@
-# Stringer
+# stringer
 
 `stringer` converts a CSV token stream back into CSV text. If [parser](parser) is analogous to `JSON.parse()`, then `stringer` is analogous to `JSON.stringify()` — but for CSV.
 
