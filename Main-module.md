@@ -5,12 +5,20 @@ The main module creates a [parser](parser) Duplex stream decorated with `emit()`
 ## Import
 
 ```js
-const make = require('stream-csv-as-json');
+// ESM
+import makeParser from 'stream-csv-as-json';
+
+// CommonJS
+const makeParser = require('stream-csv-as-json');
 ```
 
 The `parser` factory is also available as a named export:
 
 ```js
+// ESM
+import {parser} from 'stream-csv-as-json';
+
+// CommonJS
 const {parser} = require('stream-csv-as-json');
 ```
 
@@ -19,10 +27,10 @@ const {parser} = require('stream-csv-as-json');
 ### Event-based processing
 
 ```js
-const make = require('stream-csv-as-json');
-const fs = require('node:fs');
+import fs from 'node:fs';
+import makeParser from 'stream-csv-as-json';
 
-const stream = make();
+const stream = makeParser();
 
 let rowCount = 0;
 stream.on('startArray', () => ++rowCount);
@@ -37,8 +45,8 @@ fs.createReadStream('data.csv').pipe(stream);
 If you don't need named events and prefer the `data` event with token objects, use `parser` directly — this avoids the small overhead of `emit()`:
 
 ```js
-const {parser} = require('stream-csv-as-json');
-const fs = require('node:fs');
+import {parser} from 'stream-csv-as-json';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('data.csv').pipe(parser.asStream());
 
@@ -48,7 +56,7 @@ pipeline.on('data', token => console.log(token.name, token.value));
 Or use it as a function in a `chain()` pipeline:
 
 ```js
-const chain = require('stream-chain');
+import chain from 'stream-chain';
 
 chain([fs.createReadStream('data.csv'), parser(), token => console.log(token)]);
 ```

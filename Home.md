@@ -30,11 +30,13 @@ npm i stream-csv-as-json
 
 ## Quick start
 
+Examples use ESM (`import`). CommonJS (`require`) is also supported — see [Modules](#modules) below.
+
 ```js
-const chain = require('stream-chain');
-const {parser} = require('stream-csv-as-json');
-const asObjects = require('stream-csv-as-json/as-objects.js');
-const fs = require('node:fs');
+import fs from 'node:fs';
+import {parser} from 'stream-csv-as-json';
+import asObjects from 'stream-csv-as-json/as-objects.js';
+import chain from 'stream-chain';
 
 // a,b,c
 // 1,2,3
@@ -47,6 +49,26 @@ pipeline.on('data', token => console.log(token));
 // {name: 'stringValue', value: '1'}
 // ...
 // {name: 'endObject'}
+```
+
+## Modules
+
+This package supports both ESM (`import`) and CommonJS (`require`).
+
+**ESM (recommended):**
+
+```js
+import {parser} from 'stream-csv-as-json';
+import asObjects from 'stream-csv-as-json/as-objects.js';
+import stringer from 'stream-csv-as-json/stringer.js';
+```
+
+**CommonJS:**
+
+```js
+const {parser} = require('stream-csv-as-json');
+const asObjects = require('stream-csv-as-json/as-objects.js');
+const stringer = require('stream-csv-as-json/stringer.js');
 ```
 
 ## Components
@@ -92,7 +114,8 @@ After [as-objects](as‐objects), additional tokens appear:
 ### CSV round-trip
 
 ```js
-const stringer = require('stream-csv-as-json/stringer.js');
+import fs from 'node:fs';
+import stringer from 'stream-csv-as-json/stringer.js';
 
 chain([fs.createReadStream('input.csv'), parser(), stringer(), fs.createWriteStream('output.csv')]);
 ```
@@ -100,7 +123,8 @@ chain([fs.createReadStream('input.csv'), parser(), stringer(), fs.createWriteStr
 ### Compressed CSV
 
 ```js
-const zlib = require('node:zlib');
+import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 chain([fs.createReadStream('data.csv.gz'), zlib.createGunzip(), parser(), asObjects()]);
 ```
@@ -108,15 +132,18 @@ chain([fs.createReadStream('data.csv.gz'), zlib.createGunzip(), parser(), asObje
 ### Custom separator (TSV)
 
 ```js
+import fs from 'node:fs';
+
 chain([fs.createReadStream('data.tsv'), parser({separator: '\t'}), asObjects()]);
 ```
 
 ### Event-based processing
 
 ```js
-const make = require('stream-csv-as-json');
+import fs from 'node:fs';
+import makeParser from 'stream-csv-as-json';
 
-const stream = make();
+const stream = makeParser();
 stream.on('startArray', () => console.log('row started'));
 stream.on('stringValue', val => console.log('field:', val));
 fs.createReadStream('data.csv').pipe(stream);

@@ -5,6 +5,10 @@
 ## Import
 
 ```js
+// ESM
+import withParser from 'stream-csv-as-json/utils/with-parser.js';
+
+// CommonJS
 const withParser = require('stream-csv-as-json/utils/with-parser.js');
 ```
 
@@ -13,9 +17,9 @@ const withParser = require('stream-csv-as-json/utils/with-parser.js');
 `withParser` is typically not used directly — instead, use `asObjects.withParser()`:
 
 ```js
-const chain = require('stream-chain');
-const asObjects = require('stream-csv-as-json/as-objects.js');
-const fs = require('node:fs');
+import chain from 'stream-chain';
+import asObjects from 'stream-csv-as-json/as-objects.js';
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('data.csv'), asObjects.withParser()]);
 
@@ -25,7 +29,7 @@ pipeline.on('data', token => console.log(token));
 For custom components, `withParser` composes a parser and your function into a pipeline:
 
 ```js
-const withParser = require('stream-csv-as-json/utils/with-parser.js');
+import withParser from 'stream-csv-as-json/utils/with-parser.js';
 
 const myComponent = options => chunk => {
   // process tokens

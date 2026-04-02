@@ -7,16 +7,20 @@
 ## Import
 
 ```js
+// ESM
+import asObjects from 'stream-csv-as-json/as-objects.js';
+
+// CommonJS
 const asObjects = require('stream-csv-as-json/as-objects.js');
 ```
 
 ## Usage
 
 ```js
-const chain = require('stream-chain');
-const {parser} = require('stream-csv-as-json');
-const asObjects = require('stream-csv-as-json/as-objects.js');
-const fs = require('node:fs');
+import chain from 'stream-chain';
+import {parser} from 'stream-csv-as-json';
+import asObjects from 'stream-csv-as-json/as-objects.js';
+import fs from 'node:fs';
 
 // data.csv:
 // a,b,c
@@ -40,6 +44,8 @@ pipeline.on('data', token => console.log(token));
 `withParser` combines the parser and `asObjects` into a single pipeline, so you can pipe CSV text directly:
 
 ```js
+import fs from 'node:fs';
+
 const pipeline = chain([fs.createReadStream('data.csv'), asObjects.withParser()]);
 
 pipeline.on('data', token => console.log(token));

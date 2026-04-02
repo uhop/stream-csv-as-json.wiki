@@ -7,6 +7,10 @@
 ## Import
 
 ```js
+// ESM
+import stringer from 'stream-csv-as-json/stringer.js';
+
+// CommonJS
 const stringer = require('stream-csv-as-json/stringer.js');
 ```
 
@@ -15,10 +19,10 @@ const stringer = require('stream-csv-as-json/stringer.js');
 Round-trip a CSV file (parse and re-emit):
 
 ```js
-const chain = require('stream-chain');
-const {parser} = require('stream-csv-as-json');
-const stringer = require('stream-csv-as-json/stringer.js');
-const fs = require('node:fs');
+import chain from 'stream-chain';
+import {parser} from 'stream-csv-as-json';
+import stringer from 'stream-csv-as-json/stringer.js';
+import fs from 'node:fs';
 
 chain([fs.createReadStream('input.csv'), parser(), stringer(), fs.createWriteStream('output.csv')]);
 ```
@@ -26,6 +30,8 @@ chain([fs.createReadStream('input.csv'), parser(), stringer(), fs.createWriteStr
 Value mode with smarter quoting:
 
 ```js
+import fs from 'node:fs';
+
 chain([
   fs.createReadStream('input.csv'),
   parser({packValues: true, streamValues: false}),

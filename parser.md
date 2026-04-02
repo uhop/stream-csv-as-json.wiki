@@ -7,12 +7,20 @@ The parser is the core of the package. It consumes CSV text and produces a strea
 ## Import
 
 ```js
+// ESM
+import parser from 'stream-csv-as-json/parser.js';
+
+// CommonJS
 const parser = require('stream-csv-as-json/parser.js');
 ```
 
 Or via the main module:
 
 ```js
+// ESM
+import {parser} from 'stream-csv-as-json';
+
+// CommonJS
 const {parser} = require('stream-csv-as-json');
 ```
 
@@ -21,8 +29,8 @@ const {parser} = require('stream-csv-as-json');
 As a function in a `chain()` pipeline:
 
 ```js
-const chain = require('stream-chain');
-const fs = require('node:fs');
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('data.csv'), parser()]);
 
@@ -32,6 +40,8 @@ pipeline.on('data', token => console.log(token.name, token.value));
 As a Duplex stream:
 
 ```js
+import fs from 'node:fs';
+
 fs.createReadStream('data.csv')
   .pipe(parser.asStream())
   .on('data', token => console.log(token.name, token.value));
