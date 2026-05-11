@@ -20,6 +20,8 @@
 
 **Wiki and docs updated** for the auto-detect, throws, BOM, lenient row terminators, and `rowTerminator`. Test suite expanded from 48 to 57 cases (mixed-line-endings input, regex-special separator escaping, blank-line behavior pin, BOM stripping, malformed-quote and unterminated-quote throws, `rowTerminator` round-trip for both stringer modes, F1 regression for `parser({streamStrings: false}) + asObjects()`); type-test grew to cover the new `rowTerminator` option.
 
+**Custom-separator escape tightened.** The regex that escapes user-supplied separators for embedding into the parser/stringer patterns used overly broad character ranges (`/[#-.]|[[-^]|[?|{}]/g`) that pulled in non-metacharacters like `#`, `%`, `&`, `'`, `,`. The over-escape was benign — `\#` is still `#` to the regex engine — but CodeQL's `js/overly-large-range` rule flagged it, and the cleaner replacement is a precise metacharacter list (`/[.*+?^${}()|[\]\\]/g`). No observable behavior change.
+
 ## Earlier releases
 
 - 2.0.1 — Added direct dependency on `stream-chain`. Documentation updates.
