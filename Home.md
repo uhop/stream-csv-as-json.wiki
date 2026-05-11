@@ -16,7 +16,7 @@ The parser produces `{name, value}` tokens that are **fully compatible with the 
 
 ## Features
 
-- Parse CSV files compliant with [RFC 4180](http://tools.ietf.org/html/rfc4180) — quoted fields, embedded newlines, `\r\n` and `\n` line endings.
+- Parse CSV files compliant with [RFC 4180](http://tools.ietf.org/html/rfc4180) — quoted fields, embedded newlines. Reads CRLF, LF, and bare CR row terminators; strips a leading UTF-8 BOM.
 - Customizable field separator (comma, tab, pipe, etc.).
 - Stream individual field values piece-wise for minimal memory use.
 - Convert rows to object token streams using the first row as field names.

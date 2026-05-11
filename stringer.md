@@ -44,11 +44,12 @@ chain([
 
 All options are optional.
 
-| Option            | Type    | Default | Description                                         |
-| ----------------- | ------- | ------- | --------------------------------------------------- |
-| `useStringValues` | boolean | `false` | Use `stringValue` tokens instead of streamed tokens |
-| `useValues`       | boolean | —       | Alias for `useStringValues`                         |
-| `separator`       | string  | `','`   | Field separator character                           |
+| Option            | Type    | Default  | Description                                                                          |
+| ----------------- | ------- | -------- | ------------------------------------------------------------------------------------ |
+| `useStringValues` | boolean | `false`  | Use `stringValue` tokens instead of streamed tokens                                  |
+| `useValues`       | boolean | —        | Alias for `useStringValues`                                                          |
+| `separator`       | string  | `','`    | Field separator character                                                            |
+| `rowTerminator`   | string  | `'\r\n'` | Row terminator string. CRLF per RFC 4180; override with `'\n'` for Unix-style output |
 
 ## Modes
 
@@ -75,7 +76,7 @@ In value mode, streamed tokens (`startString`/`stringChunk`/`endString`) are ign
 ## Output format
 
 - Fields are separated by the configured `separator` (default: `,`).
-- Rows are terminated with `\r\n`.
+- Rows are terminated with the configured `rowTerminator` (default: `\r\n` per RFC 4180).
 - Object tokens (`startObject`, `endObject`, `startKey`, `endKey`, `keyValue`) are silently ignored. However, `stringer` relies on `startArray`/`endArray` for row boundaries, so it is **not** designed for [as-objects](as‐objects) output — use it directly after the parser.
 
 ## API summary

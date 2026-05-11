@@ -155,4 +155,10 @@ Components are now plain functions instead of Transform classes, but the pipelin
 
 ## Options unchanged
 
-All parser, asObjects, and stringer options (`packStrings`, `packValues`, `streamStrings`, `streamValues`, `separator`, `packKeys`, `streamKeys`, `useStringValues`, `useValues`, `fieldPrefix`) work exactly as before with the same defaults and resolution logic.
+All parser, asObjects, and stringer options (`packStrings`, `packValues`, `streamStrings`, `streamValues`, `separator`, `packKeys`, `streamKeys`, `useStringValues`, `useValues`, `fieldPrefix`) work exactly as in 1.x with the same defaults and resolution logic.
+
+Notes for code written against later 2.x point releases:
+
+- `asObjects.useStringValues` / `useValues` became deprecated no-ops once the header collector started auto-detecting the parser's mode — passing them no longer changes behavior but is still accepted.
+- `stringer` gained a `rowTerminator` option (default `'\r\n'` per RFC 4180; pass `'\n'` for Unix-style output).
+- The `parser` strips a single leading UTF-8 BOM (`U+FEFF`) and reads CRLF / LF / bare CR row terminators; it throws on malformed quoted values rather than silently dropping them.

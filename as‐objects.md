@@ -55,17 +55,17 @@ pipeline.on('data', token => console.log(token));
 
 All options are optional.
 
-| Option            | Type    | Default   | Description                                                                                |
-| ----------------- | ------- | --------- | ------------------------------------------------------------------------------------------ |
-| `packKeys`        | boolean | `true`    | Emit `keyValue` tokens with the complete field name                                        |
-| `packValues`      | boolean | —         | Alias for `packKeys`                                                                       |
-| `streamKeys`      | boolean | `true`    | Emit `startKey`/`stringChunk`/`endKey` tokens for field names                              |
-| `streamValues`    | boolean | —         | Alias for `streamKeys`                                                                     |
-| `useStringValues` | boolean | `false`   | Use `stringValue` tokens (instead of `stringChunk`/`endString`) to read header field names |
-| `useValues`       | boolean | —         | Alias for `useStringValues`                                                                |
-| `fieldPrefix`     | string  | `'field'` | Prefix for auto-generated field names                                                      |
+| Option         | Type    | Default   | Description                                                   |
+| -------------- | ------- | --------- | ------------------------------------------------------------- |
+| `packKeys`     | boolean | `true`    | Emit `keyValue` tokens with the complete field name           |
+| `packValues`   | boolean | —         | Alias for `packKeys`                                          |
+| `streamKeys`   | boolean | `true`    | Emit `startKey`/`stringChunk`/`endKey` tokens for field names |
+| `streamValues` | boolean | —         | Alias for `streamKeys`                                        |
+| `fieldPrefix`  | string  | `'field'` | Prefix for auto-generated field names                         |
 
 If `packKeys` is `false`, `streamKeys` is forced to `true`.
+
+`useStringValues` / `useValues` are accepted but deprecated no-ops — kept only for backward compatibility. The header collector auto-detects the parser's mode (stream tokens or packed `stringValue`), so no explicit hint is needed.
 
 ### `fieldPrefix`
 
@@ -75,12 +75,17 @@ When a data row has more columns than the header row, missing field names are ge
 
 With `{fieldPrefix: 'col'}`: `a`, `b`, `col2`, `col3`.
 
-### `useStringValues`
+The same fallback applies when a header cell itself is empty (e.g., header `a,,c` produces keys `a`, `field1`, `c`).
 
-By default, `asObjects` reads field names from the header row using `stringChunk`/`endString` tokens (the streamed representation). Set `useStringValues: true` to read from `stringValue` tokens instead. This must match the parser's packing/streaming configuration:
+### Header auto-detection
 
-- If the parser emits only `stringValue` (pack only mode), set `useStringValues: true`.
-- If the parser emits both (the default), either setting works.
+`asObjects` consumes the first row to build the field-name list. The collector handles every parser configuration:
+
+- **Default parser** (both streams and packed values emitted): captures from `startString` / `stringChunk` / `endString` and ignores the matching `stringValue`.
+- **Pack-only** (`parser({streamStrings: false})`): captures from `stringValue` directly.
+- **Stream-only** (`parser({packStrings: false})`): captures from `stringChunk` / `endString`.
+
+Wire any parser into `asObjects()` without an explicit option — it works.
 
 ## Behavior
 

@@ -97,8 +97,18 @@ Three configurations are supported:
 
 - Follows [RFC 4180](http://tools.ietf.org/html/rfc4180).
 - Quoted fields: `""` escapes to `"`, embedded separators and newlines are preserved.
-- Both `\r\n` and `\n` line endings are supported.
-- Uses sticky RegExp (`/y` flag) for performance.
+- Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work.
+- A leading UTF-8 BOM (`U+FEFF`) at the very start of the input is stripped.
+- Uses sticky RegExp (`/y` flag) for performance. Each parser instance owns its own pattern set.
+
+## Errors
+
+The parser throws on malformed quoted values:
+
+- `"Parser cannot parse input: expected a quoted value"` — input ends mid-quote (unterminated quoted field).
+- `"Parser cannot parse input: unexpected character after a quoted value"` — content other than the separator, CR, LF, or another `"` appears immediately after a closing `"`.
+
+Errors propagate through `stream-chain` as a normal stream `'error'` event.
 
 ## API summary
 
