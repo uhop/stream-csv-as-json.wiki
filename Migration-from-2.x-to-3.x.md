@@ -1,27 +1,33 @@
 # Migration from 2.x to 3.x
 
-Version 3.0 makes the package **ESM-only** (Node.js 22+), adds **Web Streams** support, and rebases on `stream-chain` 4.x / `stream-json` 3.x. The token protocol and component APIs are unchanged — most Node.js code keeps working after two adjustments: move off `require()`, and update your Node.js floor.
+Version 3.0 makes the package **ESM-only** (Node.js 22+), adds **Web Streams** support, and rebases on `stream-chain` 4.x / `stream-json` 3.x. The token protocol and component APIs are unchanged — most code keeps working after updating your import (or `require`) shapes and your Node.js floor.
 
 ## Breaking changes
 
-### 1. ESM-only — no more `require()`
+### 1. ESM-only package
 
-The package is now `"type": "module"`. Replace CommonJS imports with ESM:
+The package is now `"type": "module"` — its source is ESM. ESM consumers just use `import`:
 
 ```js
-// 2.x (CommonJS) — no longer supported
-const {parser} = require('stream-csv-as-json');
-const asObjects = require('stream-csv-as-json/as-objects.js');
-
-// 3.x (ESM)
 import {parser} from 'stream-csv-as-json';
 import asObjects from 'stream-csv-as-json/as-objects.js';
 ```
 
-If you must consume it from a CommonJS module, use a dynamic `import()`:
+**CommonJS consumers can still `require()` it** on **Node.js ≥ 22.12**, where `require(ESM)` is unflagged (it's behind `--experimental-require-module` on Node 22.0–22.11). `require()` returns the module namespace, and because every default export has a named-export mirror, you destructure the named exports:
 
 ```js
-const {parser} = await import('stream-csv-as-json');
+// 2.x: bare-callable default — NO LONGER this shape
+const make = require('stream-csv-as-json'); // 3.x: this is the namespace object, not a function
+
+// 3.x: destructure the named exports (require(ESM))
+const {make, parser} = require('stream-csv-as-json');
+const {stringer} = require('stream-csv-as-json/stringer.js');
+```
+
+`require(ESM)` needs a fully synchronous module graph (no top-level `await`) — this package and its dependencies qualify. To skip the `--experimental-require-module` flag on Node 22.0–22.11 (or to cover a future async-graph case), use dynamic `import()` instead — it needs no flag:
+
+```js
+const {make, parser} = await import('stream-csv-as-json');
 ```
 
 ### 2. Node.js 22+
