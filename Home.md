@@ -95,6 +95,7 @@ import parser from 'stream-csv-as-json/core/parser.js';
 | [stringer](stringer)                   | `stream-csv-as-json/stringer.js`          | Token stream → CSV text                               |
 | [utils/with-parser](utils‐with‐parser) | `stream-csv-as-json/utils/with-parser.js` | CSV-specific withParser utility                       |
 | [Main module](Main-module)             | `stream-csv-as-json`                      | Parser + `emit()` for event-based processing          |
+| [file components](file-components)     | `stream-csv-as-json/file/parser.js`       | Node-only: file path → tokens → file                  |
 
 Each component is a factory function: call it to get a flushable function for use in `chain()`, use `.asStream()` for a Node.js `Duplex`, or `.asWebStream()` for a Web `{readable, writable}` pair.
 

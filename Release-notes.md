@@ -1,6 +1,6 @@
 ## 3.0.0
 
-**ESM-only, Node.js 22+.** The package is now `"type": "module"`; CommonJS (`require`) is no longer supported, and the Node.js floor moves to 22 (matching `stream-chain` 4.x). Source and tests use `import` with explicit `.js` extensions.
+**ESM-only, Node.js 22+.** The package is now `"type": "module"` and the Node.js floor moves to 22 (matching `stream-chain` 4.x). Source and tests use `import` with explicit `.js` extensions. CommonJS consumers can still `require()` it on Node ≥ 22.12 (`require(ESM)`), destructuring the named exports — see the [migration guide](Migration-from-2.x-to-3.x).
 
 **Web Streams support.** Every component now runs on both substrates. Alongside `.asStream()` (Node.js `Duplex`), each factory exposes `.asWebStream()` (a Web `TransformStream`-shaped `{readable, writable}` pair). A new browser-safe entry, `stream-csv-as-json/web` (and `/web/*` subpaths), pulls in no `node:*` and is verified in a real headless browser. `asObjects` also gains `.withParserAsWebStream()`.
 
@@ -11,6 +11,10 @@
 **Discriminated-union token types.** `parser.Token` and `asObjects.AsObjectsToken` are now discriminated unions over `name` — narrowing on `token.name` in a `switch` tightens `token.value` per arm, replacing the previous loose `{name: string, value?: string}`.
 
 **Tooling.** Tests restructured into `tests/node/` and `tests/web/` (the latter mirror the node suites and run under Node, Bun, Deno, and headless Chromium). Added `test:deno`, `test:browser`, and `bench` scripts. The npm tarball now ships only consumer-facing files (`src`, `LICENSE`, `README.md`, `llms.txt`, `llms-full.txt`) — `AGENTS.md` / `ARCHITECTURE.md` are authoring-side and excluded.
+
+**File-edge components (Node).** New `stream-csv-as-json/file/parser.js` (`parseFile`) and `/file/stringer.js` (`stringerToFile`) turn a file path into a CSV token stream and back, composing stream-chain's async block reader/writer with the core parser/stringer. Drive them with `pipe` + `drain` from `stream-chain/utils`. See [file components](file-components).
+
+**Faster parser.** The value state takes a `charCodeAt` whole-field fast path (unquoted and quoted-with-`""` fields whose terminator is already buffered), falling back **verbatim** to the sticky-regex machine for cross-chunk, empty-field, row-terminator, and multi-char-separator cases. Structural tokens are now module-level singletons. ~1.3–2.4× faster on representative CSV (most on the pack-only / stream-only modes) with no token regressions — the token vocabulary and assembled values are unchanged (an unquoted field now emits a single `stringChunk` instead of the old char-then-rest split; stream-chunk granularity is not part of the protocol contract).
 
 See [Migration from 2.x to 3.x](Migration-from-2.x-to-3.x) for an upgrade guide.
 

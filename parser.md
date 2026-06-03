@@ -107,7 +107,7 @@ Three configurations are supported:
 - Quoted fields: `""` escapes to `"`, embedded separators and newlines are preserved.
 - Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work.
 - A leading UTF-8 BOM (`U+FEFF`) at the very start of the input is stripped.
-- Uses sticky RegExp (`/y` flag) for performance. Each parser instance owns its own pattern set.
+- The value state takes a `charCodeAt` whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex (`/y` flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set.
 
 ## Errors
 
