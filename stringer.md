@@ -7,11 +7,13 @@
 ## Import
 
 ```js
-// ESM
 import stringer from 'stream-csv-as-json/stringer.js';
+```
 
-// CommonJS
-const stringer = require('stream-csv-as-json/stringer.js');
+For Web Streams, import from the browser-safe `/web` entry:
+
+```js
+import stringer from 'stream-csv-as-json/web/stringer.js';
 ```
 
 ## Usage
@@ -81,8 +83,8 @@ In value mode, streamed tokens (`startString`/`stringChunk`/`endString`) are ign
 
 ## API summary
 
-| Name                         | Returns            | Description                                          |
-| ---------------------------- | ------------------ | ---------------------------------------------------- |
-| `stringer(options)`          | flushable function | For use in `chain()`                                 |
-| `stringer.asStream(options)` | Duplex stream      | Writable: object mode, Readable: text mode           |
-| `stringer.stringer`          | self-reference     | For destructuring: `const {stringer} = require(...)` |
+| Name                            | Returns                         | Description                                |
+| ------------------------------- | ------------------------------- | ------------------------------------------ |
+| `stringer(options)`             | flushable function              | For use in `chain()`                       |
+| `stringer.asStream(options)`    | Node Duplex stream              | Writable: object mode, Readable: text mode |
+| `stringer.asWebStream(options)` | Web `{readable, writable}` pair | Web Streams substrate                      |

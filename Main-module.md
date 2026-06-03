@@ -5,22 +5,16 @@ The main module creates a [parser](parser) Duplex stream decorated with `emit()`
 ## Import
 
 ```js
-// ESM
 import makeParser from 'stream-csv-as-json';
-
-// CommonJS
-const makeParser = require('stream-csv-as-json');
 ```
 
 The `parser` factory is also available as a named export:
 
 ```js
-// ESM
 import {parser} from 'stream-csv-as-json';
-
-// CommonJS
-const {parser} = require('stream-csv-as-json');
 ```
+
+The `emit()` event sugar is Node-only. On Web Streams, import `stream-csv-as-json/web` — its default export is `parser.asWebStream` (a `{readable, writable}` pair); subscribe to tokens by draining `pipeline.readable`.
 
 ## Usage
 
@@ -67,6 +61,6 @@ chain([fs.createReadStream('data.csv'), parser(), token => console.log(token)]);
 
 Takes optional [parser options](parser#options) and returns a Duplex stream with `emit()` applied. The stream emits named events for each token type (`startArray`, `endArray`, `startString`, `endString`, `stringChunk`, `stringValue`).
 
-### `make.parser`
+### `parser` (named export)
 
-The [parser](parser) factory function. Equivalent to `require('stream-csv-as-json/parser.js')`.
+The [parser](parser) factory function — `import {parser} from 'stream-csv-as-json'`, the same value as the default export of `stream-csv-as-json/parser.js`.

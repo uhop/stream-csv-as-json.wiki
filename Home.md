@@ -12,9 +12,9 @@
 
 # About
 
-`stream-csv-as-json` is a micro-library of Node.js stream components for creating custom CSV processing pipelines with a minimal memory footprint. It can parse CSV files far exceeding available memory by streaming individual primitives using a SAX-inspired token API.
+`stream-csv-as-json` is a micro-library of stream components for building custom CSV processing pipelines with a minimal memory footprint, on **Node.js or Web Streams**. It can parse CSV files far exceeding available memory by streaming individual primitives using a SAX-inspired token API.
 
-It is a companion library for [stream-json](https://www.npmjs.com/package/stream-json) and [stream-chain](https://www.npmjs.com/package/stream-chain), fully compatible with them. All components are factory functions returning flushable closures, composed via `stream-chain`.
+It is a companion library for [stream-json](https://www.npmjs.com/package/stream-json) and [stream-chain](https://www.npmjs.com/package/stream-chain), fully compatible with them. All components are substrate-free factory functions returning flushable closures, composed via `stream-chain`; each carries `.asStream()` (Node.js `Duplex`) and `.asWebStream()` (Web `TransformStream`-shaped pair). ESM-only, Node.js 22+.
 
 The parser produces `{name, value}` tokens that are **fully compatible with the `stream-json` token protocol**. This means you can use `stream-json` utilities downstream — filters, streamers (like `streamValues`), and other components work seamlessly with CSV token streams.
 
@@ -36,7 +36,7 @@ npm i stream-csv-as-json
 
 ## Quick start
 
-Examples use ESM (`import`). CommonJS (`require`) is also supported — see [Modules](#modules) below.
+The package is ESM-only and requires Node.js 22+. The example below uses the Node.js entry; for browsers and Web Streams runtimes see [Modules](#modules) below.
 
 ```js
 import fs from 'node:fs';
@@ -59,9 +59,9 @@ pipeline.on('data', token => console.log(token));
 
 ## Modules
 
-This package supports both ESM (`import`) and CommonJS (`require`).
+ESM-only (Node.js 22+). Three substrate flavors are exposed through the `exports` map:
 
-**ESM (recommended):**
+**Node.js** (`.` and per-component subpaths) — factories carry both `.asStream` (Node `Duplex`) and `.asWebStream` (Web pair):
 
 ```js
 import {parser} from 'stream-csv-as-json';
@@ -69,12 +69,21 @@ import asObjects from 'stream-csv-as-json/as-objects.js';
 import stringer from 'stream-csv-as-json/stringer.js';
 ```
 
-**CommonJS:**
+**Web Streams** (`/web` and `/web/*`) — browser-safe, no `node:*`; factories carry only `.asWebStream`:
 
 ```js
-const {parser} = require('stream-csv-as-json');
-const asObjects = require('stream-csv-as-json/as-objects.js');
-const stringer = require('stream-csv-as-json/stringer.js');
+import {chain} from 'stream-chain/web';
+import parser from 'stream-csv-as-json/web/parser.js';
+import asObjects from 'stream-csv-as-json/web/as-objects.js';
+
+const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser(), asObjects()]);
+for await (const token of pipeline.readable) console.log(token);
+```
+
+**Substrate-free** (`/core/*`) — the bare factory, no stream adapters attached:
+
+```js
+import parser from 'stream-csv-as-json/core/parser.js';
 ```
 
 ## Components
@@ -87,7 +96,7 @@ const stringer = require('stream-csv-as-json/stringer.js');
 | [utils/with-parser](utils‐with‐parser) | `stream-csv-as-json/utils/with-parser.js` | CSV-specific withParser utility                       |
 | [Main module](Main-module)             | `stream-csv-as-json`                      | Parser + `emit()` for event-based processing          |
 
-Each component is a factory function: call it to get a flushable function for use in `chain()`, or use `.asStream()` to get a Duplex stream.
+Each component is a factory function: call it to get a flushable function for use in `chain()`, use `.asStream()` for a Node.js `Duplex`, or `.asWebStream()` for a Web `{readable, writable}` pair.
 
 ## Token protocol
 
@@ -186,9 +195,10 @@ Available `stream-json` utilities that work with CSV token streams:
 
 See [Performance](Performance) for tips on optimizing pipelines.
 
-## Migrating from 1.x
+## Migrating
 
-See [Migration from 1.x to 2.x](Migration-from-1.x-to-2.x) for a detailed guide on upgrading.
+- [Migration from 2.x to 3.x](Migration-from-2.x-to-3.x) — ESM-only, Node.js 22+, Web Streams support.
+- [Migration from 1.x to 2.x](Migration-from-1.x-to-2.x) — the functional API rewrite.
 
 ## V1 documentation
 

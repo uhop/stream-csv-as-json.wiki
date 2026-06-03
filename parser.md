@@ -7,21 +7,19 @@ The parser is the core of the package. It consumes CSV text and produces a strea
 ## Import
 
 ```js
-// ESM
 import parser from 'stream-csv-as-json/parser.js';
-
-// CommonJS
-const parser = require('stream-csv-as-json/parser.js');
 ```
 
 Or via the main module:
 
 ```js
-// ESM
 import {parser} from 'stream-csv-as-json';
+```
 
-// CommonJS
-const {parser} = require('stream-csv-as-json');
+For Web Streams, import from the browser-safe `/web` entry (no `node:*`):
+
+```js
+import parser from 'stream-csv-as-json/web/parser.js';
 ```
 
 ## Usage
@@ -37,7 +35,7 @@ const pipeline = chain([fs.createReadStream('data.csv'), parser()]);
 pipeline.on('data', token => console.log(token.name, token.value));
 ```
 
-As a Duplex stream:
+As a Node.js Duplex stream:
 
 ```js
 import fs from 'node:fs';
@@ -45,6 +43,16 @@ import fs from 'node:fs';
 fs.createReadStream('data.csv')
   .pipe(parser.asStream())
   .on('data', token => console.log(token.name, token.value));
+```
+
+As a Web `TransformStream` (browser or any Web Streams runtime):
+
+```js
+import {chain} from 'stream-chain/web';
+import parser from 'stream-csv-as-json/web/parser.js';
+
+const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser()]);
+for await (const token of pipeline.readable) console.log(token.name, token.value);
 ```
 
 ## Options
@@ -112,8 +120,10 @@ Errors propagate through `stream-chain` as a normal stream `'error'` event.
 
 ## API summary
 
-| Name                       | Returns            | Description                                        |
-| -------------------------- | ------------------ | -------------------------------------------------- |
-| `parser(options)`          | flushable function | For use in `chain()`                               |
-| `parser.asStream(options)` | Duplex stream      | Writable: text, Readable: object mode              |
-| `parser.parser`            | self-reference     | For destructuring: `const {parser} = require(...)` |
+| Name                          | Returns                         | Description                           |
+| ----------------------------- | ------------------------------- | ------------------------------------- |
+| `parser(options)`             | flushable function              | For use in `chain()`                  |
+| `parser.asStream(options)`    | Node Duplex stream              | Writable: text, Readable: object mode |
+| `parser.asWebStream(options)` | Web `{readable, writable}` pair | Web Streams substrate                 |
+
+> `.asWebStream` is attached on the Node entry too; the `/web` entry carries only `.asWebStream`. The `/core` entry (`stream-csv-as-json/core/parser.js`) is the substrate-free factory with no adapters.

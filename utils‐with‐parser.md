@@ -5,11 +5,13 @@
 ## Import
 
 ```js
-// ESM
 import withParser from 'stream-csv-as-json/utils/with-parser.js';
+```
 
-// CommonJS
-const withParser = require('stream-csv-as-json/utils/with-parser.js');
+For Web Streams, import from the browser-safe `/web` entry:
+
+```js
+import withParser from 'stream-csv-as-json/web/utils/with-parser.js';
 ```
 
 ## Usage
@@ -45,10 +47,11 @@ const stream = withParser.asStream(myComponent, options);
 
 ## API
 
-| Name                  | Signature       | Returns            | Description                                                                |
-| --------------------- | --------------- | ------------------ | -------------------------------------------------------------------------- |
-| `withParser`          | `(fn, options)` | flushable function | Composes `parser(options)` with `fn(options)` via `gen()`                  |
-| `withParser.asStream` | `(fn, options)` | Duplex stream      | Same pipeline, wrapped as a Duplex (writable: text, readable: object mode) |
+| Name                     | Signature       | Returns                         | Description                                               |
+| ------------------------ | --------------- | ------------------------------- | --------------------------------------------------------- |
+| `withParser`             | `(fn, options)` | flushable function              | Composes `parser(options)` with `fn(options)` via `gen()` |
+| `withParser.asStream`    | `(fn, options)` | Node Duplex stream              | Same pipeline, wrapped as a Node Duplex                   |
+| `withParser.asWebStream` | `(fn, options)` | Web `{readable, writable}` pair | Same pipeline, wrapped as a Web `TransformStream`         |
 
 - `fn` — a factory function `(options) => flushable` that creates the downstream component.
 - `options` — passed to both the parser and `fn`.

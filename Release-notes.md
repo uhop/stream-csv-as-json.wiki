@@ -1,3 +1,19 @@
+## 3.0.0
+
+**ESM-only, Node.js 22+.** The package is now `"type": "module"`; CommonJS (`require`) is no longer supported, and the Node.js floor moves to 22 (matching `stream-chain` 4.x). Source and tests use `import` with explicit `.js` extensions.
+
+**Web Streams support.** Every component now runs on both substrates. Alongside `.asStream()` (Node.js `Duplex`), each factory exposes `.asWebStream()` (a Web `TransformStream`-shaped `{readable, writable}` pair). A new browser-safe entry, `stream-csv-as-json/web` (and `/web/*` subpaths), pulls in no `node:*` and is verified in a real headless browser. `asObjects` also gains `.withParserAsWebStream()`.
+
+**Three-substrate source layout.** Following the `stream-json` 3.x architecture, the implementation is split into substrate-free factories under `src/core/` (importing only `stream-chain/core`), thin Node wrappers under `src/`, and Web wrappers under `src/web/`. The `exports` map now exposes `.`, `./web`, and `./*` — so `stream-csv-as-json/core/parser.js`, `/web/parser.js`, etc. all resolve.
+
+**Rebased on the new majors.** `stream-chain ^4.2.2` (ESM, Web Streams, Node 22 floor) and `stream-json ^3.3.0`. Core primitives (`flushable`, `gen`, `many`, `none`) now come from `stream-chain/core`; `asStream` from `stream-chain`, `asWebStream` from `stream-chain/web`.
+
+**Discriminated-union token types.** `parser.Token` and `asObjects.AsObjectsToken` are now discriminated unions over `name` — narrowing on `token.name` in a `switch` tightens `token.value` per arm, replacing the previous loose `{name: string, value?: string}`.
+
+**Tooling.** Tests restructured into `tests/node/` and `tests/web/` (the latter mirror the node suites and run under Node, Bun, Deno, and headless Chromium). Added `test:deno`, `test:browser`, and `bench` scripts. The npm tarball now ships only consumer-facing files (`src`, `LICENSE`, `README.md`, `llms.txt`, `llms-full.txt`) — `AGENTS.md` / `ARCHITECTURE.md` are authoring-side and excluded.
+
+See [Migration from 2.x to 3.x](Migration-from-2.x-to-3.x) for an upgrade guide.
+
 ## 2.1.0 (2026-05-11)
 
 **Configurable row terminator** on `stringer` via the new `rowTerminator` option (default `'\r\n'` per RFC 4180; pass `'\n'` for Unix-style output).

@@ -7,11 +7,13 @@
 ## Import
 
 ```js
-// ESM
 import asObjects from 'stream-csv-as-json/as-objects.js';
+```
 
-// CommonJS
-const asObjects = require('stream-csv-as-json/as-objects.js');
+For Web Streams, import from the browser-safe `/web` entry:
+
+```js
+import asObjects from 'stream-csv-as-json/web/as-objects.js';
 ```
 
 ## Usage
@@ -98,10 +100,13 @@ Wire any parser into `asObjects()` without an explicit option — it works.
 
 ## API summary
 
-| Name                                    | Returns            | Description                                               |
-| --------------------------------------- | ------------------ | --------------------------------------------------------- |
-| `asObjects(options)`                    | flushable function | For use in `chain()`                                      |
-| `asObjects.asStream(options)`           | Duplex stream      | Object mode both sides                                    |
-| `asObjects.asObjects`                   | self-reference     | For destructuring                                         |
-| `asObjects.withParser(options)`         | flushable function | Parser + asObjects pipeline                               |
-| `asObjects.withParserAsStream(options)` | Duplex stream      | Same, as a Duplex (writable: text, readable: object mode) |
+| Name                                       | Returns                         | Description                    |
+| ------------------------------------------ | ------------------------------- | ------------------------------ |
+| `asObjects(options)`                       | flushable function              | For use in `chain()`           |
+| `asObjects.asStream(options)`              | Node Duplex stream              | Object mode both sides         |
+| `asObjects.asWebStream(options)`           | Web `{readable, writable}` pair | Web Streams substrate          |
+| `asObjects.withParser(options)`            | flushable function              | Parser + asObjects pipeline    |
+| `asObjects.withParserAsStream(options)`    | Node Duplex stream              | Combined pipeline, Node Duplex |
+| `asObjects.withParserAsWebStream(options)` | Web `{readable, writable}` pair | Combined pipeline, Web Streams |
+
+The `/web` entry (`stream-csv-as-json/web/as-objects.js`) carries only the `.asWebStream` / `.withParserAsWebStream` variants.
