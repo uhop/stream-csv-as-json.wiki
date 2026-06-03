@@ -2,7 +2,7 @@
 
 **ESM-only, Node.js 22+.** The package is now `"type": "module"` and the Node.js floor moves to 22 (matching `stream-chain` 4.x). Source and tests use `import` with explicit `.js` extensions. CommonJS consumers can still `require()` it on Node ≥ 22.12 (`require(ESM)`), destructuring the named exports — see the [migration guide](Migration-from-2.x-to-3.x).
 
-**Web Streams support.** Every component now runs on both substrates. Alongside `.asStream()` (Node.js `Duplex`), each factory exposes `.asWebStream()` (a Web `TransformStream`-shaped `{readable, writable}` pair). A new browser-safe entry, `stream-csv-as-json/web` (and `/web/*` subpaths), pulls in no `node:*` and is verified in a real headless browser. `asObjects` also gains `.withParserAsWebStream()`.
+**Web Streams support.** Every component now runs on both substrates. Alongside `.asStream()` (Node.js `Duplex`), each factory exposes `.asWebStream()` (a Web `TransformStream`-shaped `{readable, writable}` pair). A new browser-safe entry, `stream-csv-as-json/web` (and `/web/*` subpaths), pulls in no `node:*` (the `tests/web/` suite runs under Node, Bun, and Deno on their native Web Streams). `asObjects` also gains `.withParserAsWebStream()`.
 
 **Three-substrate source layout.** Following the `stream-json` 3.x architecture, the implementation is split into substrate-free factories under `src/core/` (importing only `stream-chain/core`), thin Node wrappers under `src/`, and Web wrappers under `src/web/`. The `exports` map now exposes `.`, `./web`, and `./*` — so `stream-csv-as-json/core/parser.js`, `/web/parser.js`, etc. all resolve.
 
@@ -10,7 +10,7 @@
 
 **Discriminated-union token types.** `parser.Token` and `asObjects.AsObjectsToken` are now discriminated unions over `name` — narrowing on `token.name` in a `switch` tightens `token.value` per arm, replacing the previous loose `{name: string, value?: string}`.
 
-**Tooling.** Tests restructured into `tests/node/` and `tests/web/` (the latter mirror the node suites and run under Node, Bun, Deno, and headless Chromium). Added `test:deno`, `test:browser`, and `bench` scripts. The npm tarball now ships only consumer-facing files (`src`, `LICENSE`, `README.md`, `llms.txt`, `llms-full.txt`) — `AGENTS.md` / `ARCHITECTURE.md` are authoring-side and excluded.
+**Tooling.** Tests restructured into `tests/node/` and `tests/web/` (the latter mirror the node suites and run under Node, Bun, and Deno via native Web Streams). Added `test:deno` and `bench` scripts. The npm tarball now ships only consumer-facing files (`src`, `LICENSE`, `README.md`, `llms.txt`, `llms-full.txt`) — `AGENTS.md` / `ARCHITECTURE.md` are authoring-side and excluded.
 
 **File-edge components (Node).** New `stream-csv-as-json/file/parser.js` (`parseFile`) and `/file/stringer.js` (`stringerToFile`) turn a file path into a CSV token stream and back, composing stream-chain's async block reader/writer with the core parser/stringer. Drive them with `pipe` + `drain` from `stream-chain/utils`. See [file components](file-components).
 
