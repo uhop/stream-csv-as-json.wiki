@@ -1,6 +1,6 @@
 <!-- markdownlint-disable single-title -->
 
-# Dashboard
+# stream-csv-as-json
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
@@ -9,6 +9,38 @@
 [npm-url]: https://npmjs.org/package/stream-csv-as-json
 [node-ci-img]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml/badge.svg
 [node-ci-url]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml
+
+# Search
+
+&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-csv-as-json)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-csv-as-json&type=wikis).
+
+# Documentation
+
+**Start here**
+
+- [Main module](Main-module) &mdash; the Node entry point: a parser stream with `emit()` event sugar. Read it when you want events rather than a token pipeline.
+
+**Components**
+
+- [parser](parser) &mdash; the streaming CSV parser and its packing / streaming / separator options. Read it first: everything else consumes its tokens.
+- [as-objects](as‐objects) &mdash; turns the header row into field names and the rows that follow into object token streams.
+- [stringer](stringer) &mdash; the inverse: a token stream back to CSV text, with quoting and row-terminator control.
+- [utils/with-parser](utils‐with‐parser) &mdash; the CSV-specific `withParser` helper for combined pipelines.
+- [file components](file-components) &mdash; Node-only file-edge stages: `parseFile()` reads a path into tokens, `stringerToFile()` writes tokens to a path.
+
+**Tuning**
+
+- [Performance](Performance) &mdash; where the throughput goes and which options move it. Read it when the pipeline is slower than expected.
+
+**Reference**
+
+- [Migration from 2.x to 3.x](Migration-from-2.x-to-3.x) &mdash; ESM-only, Node.js 22+, Web Streams, the `core`/`web` split.
+- [Migration from 1.x to 2.x](Migration-from-1.x-to-2.x) &mdash; the functional API rewrite.
+- [Release notes](Release-notes) &mdash; the full per-version history.
+
+**V1 documentation** (legacy)
+
+- [V1-Home](V1-Home) &mdash; the 1.x landing page; the other `V1-` pages hang off it.
 
 # About
 
