@@ -932,7 +932,7 @@
       "title": "parser",
       "heading": "Options",
       "anchor": "options",
-      "text": "All options are optional. Option Type Default Description --------------- ------- ------- ------------------------------------------------------- packStrings boolean true Emit stringValue tokens with the complete field value packValues boolean — Alias for packStrings streamStrings boolean true Emit startString/stringChunk/endString tokens streamValues boolean — Alias for streamStrings separator string ',' Field separator, one or more characters ignoreBOM boolean false Keep a leading byte-order mark instead of dropping it If packStrings is false, streamStrings is forced to true — at least one representation must be emitted."
+      "text": "All options are optional. Option Type Default Description --------------- ------- ------- ------------------------------------------------------- packStrings boolean true Emit stringValue tokens with the complete field value packValues boolean — Alias for packStrings streamStrings boolean true Emit startString/stringChunk/endString tokens streamValues boolean — Alias for streamStrings separator string ',' Field separator, one or more characters ignoreBOM boolean false Keep a leading byte-order mark instead of dropping it The parser is built for CSV (comma) and TSV (tab); other separators, including longer ones, work as extras. If packStrings is false, streamStrings is forced to true — at least one representation must be emitted."
     },
     {
       "id": 116,

@@ -73,6 +73,8 @@ All options are optional.
 | `separator`     | string  | `','`   | Field separator, one or more characters                 |
 | `ignoreBOM`     | boolean | `false` | Keep a leading byte-order mark instead of dropping it   |
 
+The parser is built for CSV (comma) and TSV (tab); other separators, including longer ones, work as extras.
+
 If `packStrings` is `false`, `streamStrings` is forced to `true` — at least one representation must be emitted.
 
 ### Option resolution
