@@ -32,11 +32,12 @@ await drain(pipe(parseFile(), stringerToFile('out.csv', {useValues: true}))('in.
 
 ## parseFile
 
-`parseFile(options)` — input-edge stage: `gen(asyncBlockReader(options), parser(options))`. Pass the file path as the input value; produces the CSV token
+`parseFile(options)` — input-edge stage: `gen(asyncBlockReader(options), csvParser(options))`. Pass the file path as the input value; produces the CSV token
 stream. The async block reader reads 64 KB blocks via `fs/promises.open` and decodes them through `StringDecoder` (which buffers a UTF-8 sequence split across
-blocks).
+blocks). The reader drops one leading byte-order mark unless `ignoreBOM` is set, so the stage uses the bare [csvParser](parser#csvparser) tokenizer: `parser()`
+would drop a second one.
 
-Options: the [parser](parser#options) options plus `readBlockSize` (bytes, default `65536`).
+Options: the [parser](parser#options) options (`ignoreBOM` included) plus `readBlockSize` (bytes, default `65536`).
 
 ## stringerToFile
 
@@ -47,11 +48,16 @@ pipeline must be flushed (use `pipe` + `drain`).
 Options: the [stringer](stringer#options) options plus `writeBlockSize` (bytes, default `1048576`). Use `{useValues: true}` for a clean round-trip (smart
 quoting from packed values).
 
+The returned sink (typed `StringerToFile`) also has `close()`. It releases the file handle without writing the buffered tail, after any write in flight settles.
+A `chain()`, `asStream()`, or `asWebStream()` pipeline calls it when it ends without a flush, after an error in another stage or an early break. Call it
+yourself when you drive the sink some other way. `close()` is idempotent, and every later call to the sink throws.
+
 ## API summary
 
-| Name                            | Returns                            | Description             |
-| ------------------------------- | ---------------------------------- | ----------------------- |
-| `parseFile(options)`            | `(path) => AsyncGenerator<Token>`  | Path → CSV token stream |
-| `stringerToFile(path, options)` | `(token) => AsyncGenerator<never>` | CSV token stream → file |
+| Name                            | Returns                           | Description                                                 |
+| ------------------------------- | --------------------------------- | ----------------------------------------------------------- |
+| `parseFile(options)`            | `(path) => AsyncGenerator<Token>` | Path → CSV token stream                                     |
+| `stringerToFile(path, options)` | `StringerToFile`                  | CSV token stream → file; `(token) => AsyncGenerator<never>` |
+| `sink.close()`                  | `Promise<void>`                   | Releases the file handle without a flush                    |
 
 Both are also exported under the aliases `parser` / `stringer` respectively. Node-only — there is no Web-Streams file edge (the browser has no filesystem).

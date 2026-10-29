@@ -884,7 +884,7 @@
       "title": "File components",
       "heading": "parseFile",
       "anchor": "parsefile",
-      "text": "parseFile(options) — input-edge stage: gen(asyncBlockReader(options), parser(options)). Pass the file path as the input value; produces the CSV token stream. The async block reader reads 64 KB blocks via fs/promises.open and decodes them through StringDecoder (which buffers a UTF-8 sequence split across blocks). Options: the parser options plus readBlockSize (bytes, default 65536)."
+      "text": "parseFile(options) — input-edge stage: gen(asyncBlockReader(options), csvParser(options)). Pass the file path as the input value; produces the CSV token stream. The async block reader reads 64 KB blocks via fs/promises.open and decodes them through StringDecoder (which buffers a UTF-8 sequence split across blocks). The reader drops one leading byte-order mark unless ignoreBOM is set, so the stage uses the bare csvParser tokenizer: parser() would drop a second one. Options: the parser options (ignoreBOM included) plus readBlockSize (bytes, default 65536)."
     },
     {
       "id": 110,
@@ -892,7 +892,7 @@
       "title": "File components",
       "heading": "stringerToFile",
       "anchor": "stringertofile",
-      "text": "stringerToFile(path, options) — output-edge sink: gen(stringer(options), asyncBlockWriter(path, options)). Writes the token stream to path (opened with 'w'). The async block writer buffers output and flushes in 1 MB blocks; it opens the file lazily and closes the handle on the flush signal, so the pipeline must be flushed (use pipe + drain). Options: the stringer options plus writeBlockSize (bytes, default 1048576). Use {useValues: true} for a clean round-trip (smart quoting from packed values)."
+      "text": "stringerToFile(path, options) — output-edge sink: gen(stringer(options), asyncBlockWriter(path, options)). Writes the token stream to path (opened with 'w'). The async block writer buffers output and flushes in 1 MB blocks; it opens the file lazily and closes the handle on the flush signal, so the pipeline must be flushed (use pipe + drain). Options: the stringer options plus writeBlockSize (bytes, default 1048576). Use {useValues: true} for a clean round-trip (smart quoting from packed values). The returned sink (typed StringerToFile) also has close(). It releases the file handle without writing the buffered tail, after any write in flight settles. A chain(), asStream(), or asWebStream() pipeline calls it when it ends without a flush, after an error in another stage or an early break. Call it yourself when you drive the sink some other way. close() is idempotent, and every later call to the sink throws."
     },
     {
       "id": 111,
@@ -900,7 +900,7 @@
       "title": "File components",
       "heading": "API summary",
       "anchor": "api-summary",
-      "text": "Name Returns Description ------------------------------- ---------------------------------- ----------------------- parseFile(options) (path) => AsyncGenerator Path → CSV token stream stringerToFile(path, options) (token) => AsyncGenerator CSV token stream → file Both are also exported under the aliases parser / stringer respectively. Node-only — there is no Web-Streams file edge (the browser has no filesystem)."
+      "text": "Name Returns Description ------------------------------- --------------------------------- ----------------------------------------------------------- parseFile(options) (path) => AsyncGenerator Path → CSV token stream stringerToFile(path, options) StringerToFile CSV token stream → file; (token) => AsyncGenerator sink.close() Promise Releases the file handle without a flush Both are also exported under the aliases parser / stringer respectively. Node-only — there is no Web-Streams file edge (the browser has no filesystem)."
     },
     {
       "id": 112,
@@ -932,7 +932,7 @@
       "title": "parser",
       "heading": "Options",
       "anchor": "options",
-      "text": "All options are optional. Option Type Default Description --------------- ------- ------- ------------------------------------------------------- packStrings boolean true Emit stringValue tokens with the complete field value packValues boolean — Alias for packStrings streamStrings boolean true Emit startString/stringChunk/endString tokens streamValues boolean — Alias for streamStrings separator string ',' Field separator character If packStrings is false, streamStrings is forced to true — at least one representation must be emitted."
+      "text": "All options are optional. Option Type Default Description --------------- ------- ------- ------------------------------------------------------- packStrings boolean true Emit stringValue tokens with the complete field value packValues boolean — Alias for packStrings streamStrings boolean true Emit startString/stringChunk/endString tokens streamValues boolean — Alias for streamStrings separator string ',' Field separator character ignoreBOM boolean false Keep a leading byte-order mark instead of dropping it If packStrings is false, streamStrings is forced to true — at least one representation must be emitted."
     },
     {
       "id": 116,
@@ -956,7 +956,7 @@
       "title": "parser",
       "heading": "CSV parsing rules",
       "anchor": "csv-parsing-rules",
-      "text": "Follows RFC 4180. Quoted fields: \"\" escapes to \", embedded separators and newlines are preserved. Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work. A leading UTF-8 BOM (U+FEFF) at the very start of the input is stripped. The value state takes a charCodeAt whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex (/y flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set."
+      "text": "Follows RFC 4180. Quoted fields: \"\" escapes to \", embedded separators and newlines are preserved. Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work. One leading byte-order mark (U+FEFF) is dropped, whether the input is bytes or strings, unless ignoreBOM is set. A second U+FEFF stays in the first field. A surrogate pair is never split between two stringChunk tokens. A sink that encodes each chunk on its own, such as a Node fs.WriteStream, writes the character instead of two U+FFFD replacement characters. The value state takes a charCodeAt whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex (/y flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set."
     },
     {
       "id": 119,
@@ -972,10 +972,18 @@
       "title": "parser",
       "heading": "API summary",
       "anchor": "api-summary",
-      "text": "Name Returns Description ----------------------------- ------------------------------- ------------------------------------- parser(options) flushable function For use in chain() parser.asStream(options) Node Duplex stream Writable: text, Readable: object mode parser.asWebStream(options) Web {readable, writable} pair Web Streams substrate .asWebStream is attached on the Node entry too; the /web entry carries only .asWebStream. The /core entry (stream-csv-as-json/core/parser.js) is the substrate-free factory with no adapters."
+      "text": "Name Returns Description ----------------------------- ------------------------------- ------------------------------------- parser(options) flushable function For use in chain() parser.asStream(options) Node Duplex stream Writable: text, Readable: object mode parser.asWebStream(options) Web {readable, writable} pair Web Streams substrate csvParser(options) flushable function The tokenizer without UTF-8 decoding .asWebStream is attached on the Node entry too; the /web entry carries only .asWebStream. The /core entry (stream-csv-as-json/core/parser.js) is the substrate-free factory with no adapters."
     },
     {
       "id": 121,
+      "page": "parser",
+      "title": "parser",
+      "heading": "csvParser",
+      "anchor": "csvparser",
+      "text": "csvParser(options) is a named export of every parser entry (stream-csv-as-json/parser.js, stream-csv-as-json/web/parser.js, and stream-csv-as-json/core/parser.js). It is the tokenizer that parser() runs behind stream-chain's fixUtf8Stream(), which decodes bytes and drops the byte-order mark. csvParser() consumes strings only, and a leading byte-order mark stays in the first field (ignoreBOM has no effect on it). Use it behind a stage that already decodes the input, as parseFile does. import {csvParser} from 'stream-csv-as-json/parser.js';"
+    },
+    {
+      "id": 122,
       "page": "stringer",
       "title": "stringer",
       "heading": "stringer",
@@ -983,7 +991,7 @@
       "text": "stringer converts a CSV token stream back into CSV text. If parser is analogous to JSON.parse(), then stringer is analogous to JSON.stringify() — but for CSV. stringer(options) is a factory function returning a flushable function for use in stream-chain pipelines."
     },
     {
-      "id": 122,
+      "id": 123,
       "page": "stringer",
       "title": "stringer",
       "heading": "Import",
@@ -991,7 +999,7 @@
       "text": "import stringer from 'stream-csv-as-json/stringer.js'; For Web Streams, import from the browser-safe /web entry: import stringer from 'stream-csv-as-json/web/stringer.js';"
     },
     {
-      "id": 123,
+      "id": 124,
       "page": "stringer",
       "title": "stringer",
       "heading": "Usage",
@@ -999,7 +1007,7 @@
       "text": "Round-trip a CSV file (parse and re-emit): import chain from 'stream-chain'; import {parser} from 'stream-csv-as-json'; import stringer from 'stream-csv-as-json/stringer.js'; import fs from 'node:fs'; chain([fs.createReadStream('input.csv'), parser(), stringer(), fs.createWriteStream('output.csv')]); Value mode with smarter quoting: import fs from 'node:fs'; chain([ fs.createReadStream('input.csv'), parser({packValues: true, streamValues: false}), stringer({useStringValues: true}), fs.createWriteStream('output.csv') ]);"
     },
     {
-      "id": 124,
+      "id": 125,
       "page": "stringer",
       "title": "stringer",
       "heading": "Options",
@@ -1007,7 +1015,7 @@
       "text": "All options are optional. Option Type Default Description ----------------- ------- -------- ------------------------------------------------------------------------------------ useStringValues boolean false Use stringValue tokens instead of streamed tokens useValues boolean — Alias for useStringValues separator string ',' Field separator character rowTerminator string '\\r\\n' Row terminator string. CRLF per RFC 4180; override with '\\n' for Unix-style output"
     },
     {
-      "id": 125,
+      "id": 126,
       "page": "stringer",
       "title": "stringer",
       "heading": "Modes",
@@ -1015,15 +1023,15 @@
       "text": "Modes"
     },
     {
-      "id": 126,
+      "id": 127,
       "page": "stringer",
       "title": "stringer",
       "heading": "Stream mode (default)",
       "anchor": "stream-mode-default",
-      "text": "Consumes startString/stringChunk/endString tokens. Always quotes every field (wraps in \"), escaping \" as \"\". This is the safest mode — it preserves all values exactly. When useStringValues is false, stringValue tokens are ignored. This is the correct mode when the upstream emits both streamed and packed tokens (the parser default)."
+      "text": "Consumes startString/stringChunk/endString tokens. Always quotes every field (wraps in \"), escaping \" as \"\". This is the safest mode — it preserves all values exactly. A surrogate pair split between two stringChunk tokens is written within one output string: the stringer holds a trailing high surrogate until the next chunk or the closing quote. A sink that encodes each string on its own, such as a Node fs.WriteStream, then writes the character instead of two U+FFFD replacement characters. When useStringValues is false, stringValue tokens are ignored. This is the correct mode when the upstream emits both streamed and packed tokens (the parser default)."
     },
     {
-      "id": 127,
+      "id": 128,
       "page": "stringer",
       "title": "stringer",
       "heading": "Value mode",
@@ -1031,7 +1039,7 @@
       "text": "When useStringValues is true, consumes stringValue tokens instead. Quotes only when necessary — when a field value contains the separator, \", \\r, or \\n. This produces cleaner output but requires the upstream to emit packed values. In value mode, streamed tokens (startString/stringChunk/endString) are ignored."
     },
     {
-      "id": 128,
+      "id": 129,
       "page": "stringer",
       "title": "stringer",
       "heading": "Choosing a mode",
@@ -1039,7 +1047,7 @@
       "text": "Parser options Stringer options Result ----------------------------------------- ------------------------- ------------------------------------- {} (default) {} (default) Stream mode — always-quoted output {packValues: true, streamValues: false} {useStringValues: true} Value mode — smart quoting {packValues: false} {} Stream mode — no packed values needed"
     },
     {
-      "id": 129,
+      "id": 130,
       "page": "stringer",
       "title": "stringer",
       "heading": "Output format",
@@ -1047,7 +1055,7 @@
       "text": "Fields are separated by the configured separator (default: ,). Rows are terminated with the configured rowTerminator (default: \\r\\n per RFC 4180). Object tokens (startObject, endObject, startKey, endKey, keyValue) are silently ignored. However, stringer relies on startArray/endArray for row boundaries, so it is not designed for as-objects output — use it directly after the parser."
     },
     {
-      "id": 130,
+      "id": 131,
       "page": "stringer",
       "title": "stringer",
       "heading": "API summary",
@@ -1055,7 +1063,7 @@
       "text": "Name Returns Description ------------------------------- ------------------------------- ------------------------------------------ stringer(options) flushable function For use in chain() stringer.asStream(options) Node Duplex stream Writable: object mode, Readable: text mode stringer.asWebStream(options) Web {readable, writable} pair Web Streams substrate"
     },
     {
-      "id": 131,
+      "id": 132,
       "page": "utils‐with‐parser",
       "title": "utils/with-parser",
       "heading": "utils/with-parser",
@@ -1063,7 +1071,7 @@
       "text": "withParser is a CSV-specific utility that composes the parser with another component into a single pipeline. It is used internally by as-objects to provide .withParser() and .withParserAsStream()."
     },
     {
-      "id": 132,
+      "id": 133,
       "page": "utils‐with‐parser",
       "title": "utils/with-parser",
       "heading": "Import",
@@ -1071,7 +1079,7 @@
       "text": "import withParser from 'stream-csv-as-json/utils/with-parser.js'; For Web Streams, import from the browser-safe /web entry: import withParser from 'stream-csv-as-json/web/utils/with-parser.js';"
     },
     {
-      "id": 133,
+      "id": 134,
       "page": "utils‐with‐parser",
       "title": "utils/with-parser",
       "heading": "Usage",
@@ -1079,7 +1087,7 @@
       "text": "withParser is typically not used directly — instead, use asObjects.withParser(): import chain from 'stream-chain'; import asObjects from 'stream-csv-as-json/as-objects.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('data.csv'), asObjects.withParser()]); pipeline.on('data', token => console.log(token)); For custom components, withParser composes a parser and your function into a pipeline: import withParser from 'stream-csv-as-json/utils/with-parser.js'; const myComponent = options => chunk => { // process tokens return chunk; }; // As a flushable function for chain() const pipeline = withParser(myComponent, options); // As a Duplex stream (writable: text, readable: object mode) const stream = withParser.asStream(myComponent, options);"
     },
     {
-      "id": 134,
+      "id": 135,
       "page": "utils‐with‐parser",
       "title": "utils/with-parser",
       "heading": "API",

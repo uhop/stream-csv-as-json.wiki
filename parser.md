@@ -68,6 +68,7 @@ All options are optional.
 | `streamStrings` | boolean | `true`  | Emit `startString`/`stringChunk`/`endString` tokens     |
 | `streamValues`  | boolean | —       | Alias for `streamStrings`                               |
 | `separator`     | string  | `','`   | Field separator character                               |
+| `ignoreBOM`     | boolean | `false` | Keep a leading byte-order mark instead of dropping it   |
 
 If `packStrings` is `false`, `streamStrings` is forced to `true` — at least one representation must be emitted.
 
@@ -110,7 +111,10 @@ Three configurations are supported:
 - Follows [RFC 4180](http://tools.ietf.org/html/rfc4180).
 - Quoted fields: `""` escapes to `"`, embedded separators and newlines are preserved.
 - Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work.
-- A leading UTF-8 BOM (`U+FEFF`) at the very start of the input is stripped.
+- One leading byte-order mark (`U+FEFF`) is dropped, whether the input is bytes or strings, unless `ignoreBOM` is set. A second `U+FEFF` stays in the first
+  field.
+- A surrogate pair is never split between two `stringChunk` tokens. A sink that encodes each chunk on its own, such as a Node `fs.WriteStream`, writes the
+  character instead of two U+FFFD replacement characters.
 - The value state takes a `charCodeAt` whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex
   (`/y` flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set.
 
@@ -131,6 +135,18 @@ Errors propagate through `stream-chain` as a normal stream `'error'` event.
 | `parser(options)`             | flushable function              | For use in `chain()`                  |
 | `parser.asStream(options)`    | Node Duplex stream              | Writable: text, Readable: object mode |
 | `parser.asWebStream(options)` | Web `{readable, writable}` pair | Web Streams substrate                 |
+| `csvParser(options)`          | flushable function              | The tokenizer without UTF-8 decoding  |
 
 > `.asWebStream` is attached on the Node entry too; the `/web` entry carries only `.asWebStream`. The `/core` entry (`stream-csv-as-json/core/parser.js`) is the
 > substrate-free factory with no adapters.
+
+### csvParser
+
+`csvParser(options)` is a named export of every parser entry (`stream-csv-as-json/parser.js`, `stream-csv-as-json/web/parser.js`, and
+`stream-csv-as-json/core/parser.js`). It is the tokenizer that `parser()` runs behind stream-chain's `fixUtf8Stream()`, which decodes bytes and drops the
+byte-order mark. `csvParser()` consumes strings only, and a leading byte-order mark stays in the first field (`ignoreBOM` has no effect on it). Use it behind a
+stage that already decodes the input, as [parseFile](file-components#parsefile) does.
+
+```js
+import {csvParser} from 'stream-csv-as-json/parser.js';
+```

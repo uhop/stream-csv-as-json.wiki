@@ -61,6 +61,10 @@ All options are optional.
 Consumes `startString`/`stringChunk`/`endString` tokens. **Always quotes** every field (wraps in `"`), escaping `"` as `""`. This is the safest mode — it
 preserves all values exactly.
 
+A surrogate pair split between two `stringChunk` tokens is written within one output string: the stringer holds a trailing high surrogate until the next chunk
+or the closing quote. A sink that encodes each string on its own, such as a Node `fs.WriteStream`, then writes the character instead of two U+FFFD replacement
+characters.
+
 When `useStringValues` is `false`, `stringValue` tokens are ignored. This is the correct mode when the upstream emits both streamed and packed tokens (the
 parser default).
 
