@@ -1,3 +1,41 @@
+## 3.1.0 (2026-10-28)
+
+**Byte-order mark handled once; `ignoreBOM`.** Since stream-chain 4.3.0, its UTF-8 decoder drops a leading byte-order mark (U+FEFF) itself, so the parser's own
+strip dropped a second one: an input that started with two marks lost both, and `parseFile` did the same. The parser now leaves the drop to the decoder, which
+handles bytes and strings alike, and the `ignoreBOM` option keeps the mark. The browser examples pass response bytes straight to the parser, because a
+`TextDecoderStream` in front drops the mark again.
+
+**`csvParser` export.** The tokenizer behind `parser()`, without its UTF-8 decoding front, is a named export of every parser entry. It consumes strings only and
+leaves a leading byte-order mark in the first field. `parseFile` uses it behind the block reader.
+
+**Surrogate pairs kept whole.** A `stringChunk` token could end between the two halves of an emoji: at the 256-unit match cap, at a string chunk that ended
+mid-pair, or where a field opened at the end of the buffer. A sink that encodes each chunk on its own, such as a Node `fs.WriteStream`, then wrote two U+FFFD
+replacement characters. The parser holds the first half for the next chunk, and the streaming `stringer` keeps a pair split by any token source within one
+output string.
+
+**Multi-character separators fixed.** A separator such as `||` split between two chunks was read as data, or failed with "unexpected character after a quoted
+value" on valid input, and an unquoted field holding one of the separator's characters lost the rest of the input with no error. An unquoted field may hold the
+separator's characters, but not the whole separator, and where the text next to a separator is ambiguous (`a|||b` with `||`), the earliest separator wins. The
+library is built for CSV and TSV; other separators work as extras.
+
+**Stringer fixes.** Object tokens are ignored, as documented: in stream mode, the text of a key no longer leaks into the output. In value mode, a row of one
+empty field is written as `""`, because a blank line parses back as a row of no fields.
+
+**`stringerToFile().close()`.** The sink returned by `stringerToFile` carries the writer's `close()`, which releases the file handle when a pipeline ends
+without a flush. `chain()`, `asStream()`, and `asWebStream()` pipelines call it on teardown. The sink is typed as `StringerToFile`.
+
+**Smaller fixes.** The Web entry exports `make` by name as well, matching its typings. GitHub detects the license as BSD-3-Clause: the `LICENSE` file is the
+canonical text.
+
+**Dependencies.** `stream-chain ^4.4.1` and `stream-json ^3.8.0`. The `engines.node` field is gone: it stated a policy, not a technical need, and `stream-json`
+still declares the Node.js 22 floor.
+
+**Internal.** Property-based tests (`fast-check` with `tape-six-fast-check`) split generated CSV anywhere, as strings and as UTF-8 bytes, and round-trip the
+stringer; they found the multi-character separator and lone-empty-field bugs. A scaling bench (`bench/bench-long-field.js`) shows that one long field fed in
+small chunks costs linear time. Push CI runs only the tests, and a pull-request workflow runs lint and the type checks. The real-browser run
+(`npm run test:browser`) is back as a local, opt-in check. `SECURITY.md` and a discuss-first section in `CONTRIBUTING.md` were added, and `tape-six-proc` was
+dropped (`tape6-proc` ships with `tape-six`).
+
 ## 3.0.0
 
 **ESM-only, Node.js 22+.** The package is now `"type": "module"` and the Node.js floor moves to 22 (matching `stream-chain` 4.x). Source and tests use `import`
