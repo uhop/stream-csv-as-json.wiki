@@ -58,7 +58,7 @@ downstream — filters, streamers (like `streamValues`), and other components wo
 ## Features
 
 - Parse CSV files compliant with [RFC 4180](http://tools.ietf.org/html/rfc4180) — quoted fields, embedded newlines. Reads CRLF, LF, and bare CR row terminators;
-  strips a leading UTF-8 BOM.
+  drops one leading byte-order mark unless `ignoreBOM` is set.
 - Customizable field separator (comma, tab, pipe, etc.).
 - Stream individual field values piece-wise for minimal memory use.
 - Convert rows to object token streams using the first row as field names.
@@ -114,7 +114,7 @@ import {chain} from 'stream-chain/web';
 import parser from 'stream-csv-as-json/web/parser.js';
 import asObjects from 'stream-csv-as-json/web/as-objects.js';
 
-const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser(), asObjects()]);
+const pipeline = chain([response.body, parser(), asObjects()]);
 for await (const token of pipeline.readable) console.log(token);
 ```
 

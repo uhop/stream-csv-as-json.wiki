@@ -62,7 +62,7 @@ import parser from 'stream-csv-as-json/web/parser.js';
 import asObjects from 'stream-csv-as-json/web/as-objects.js';
 
 const response = await fetch('/data.csv');
-const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser(), asObjects()]);
+const pipeline = chain([response.body, parser(), asObjects()]);
 
 for await (const token of pipeline.readable) {
   if (token.name === 'endObject') console.log('row');

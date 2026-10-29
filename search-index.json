@@ -44,7 +44,7 @@
       "title": "stream-csv-as-json",
       "heading": "Features",
       "anchor": "features",
-      "text": "Parse CSV files compliant with RFC 4180 — quoted fields, embedded newlines. Reads CRLF, LF, and bare CR row terminators; strips a leading UTF-8 BOM. Customizable field separator (comma, tab, pipe, etc.). Stream individual field values piece-wise for minimal memory use. Convert rows to object token streams using the first row as field names. Convert token streams back to CSV text. Token protocol compatible with stream-json — use its filters, streamers, and utilities downstream. TypeScript declarations included."
+      "text": "Parse CSV files compliant with RFC 4180 — quoted fields, embedded newlines. Reads CRLF, LF, and bare CR row terminators; drops one leading byte-order mark unless ignoreBOM is set. Customizable field separator (comma, tab, pipe, etc.). Stream individual field values piece-wise for minimal memory use. Convert rows to object token streams using the first row as field names. Convert token streams back to CSV text. Token protocol compatible with stream-json — use its filters, streamers, and utilities downstream. TypeScript declarations included."
     },
     {
       "id": 5,
@@ -68,7 +68,7 @@
       "title": "stream-csv-as-json",
       "heading": "Modules",
       "anchor": "modules",
-      "text": "ESM-only (Node.js 22+). Three substrate flavors are exposed through the exports map: Node.js (. and per-component subpaths) — factories carry both .asStream (Node Duplex) and .asWebStream (Web pair): import {parser} from 'stream-csv-as-json'; import asObjects from 'stream-csv-as-json/as-objects.js'; import stringer from 'stream-csv-as-json/stringer.js'; Web Streams (/web and /web/) — browser-safe, no node:; factories carry only .asWebStream: import {chain} from 'stream-chain/web'; import parser from 'stream-csv-as-json/web/parser.js'; import asObjects from 'stream-csv-as-json/web/as-objects.js'; const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser(), asObjects()]); for await (const token of pipeline.readable) console.log(token); Substrate-free (/core/) — the bare factory, no stream adapters attached: import parser from 'stream-csv-as-json/core/parser.js';"
+      "text": "ESM-only (Node.js 22+). Three substrate flavors are exposed through the exports map: Node.js (. and per-component subpaths) — factories carry both .asStream (Node Duplex) and .asWebStream (Web pair): import {parser} from 'stream-csv-as-json'; import asObjects from 'stream-csv-as-json/as-objects.js'; import stringer from 'stream-csv-as-json/stringer.js'; Web Streams (/web and /web/) — browser-safe, no node:; factories carry only .asWebStream: import {chain} from 'stream-chain/web'; import parser from 'stream-csv-as-json/web/parser.js'; import asObjects from 'stream-csv-as-json/web/as-objects.js'; const pipeline = chain([response.body, parser(), asObjects()]); for await (const token of pipeline.readable) console.log(token); Substrate-free (/core/) — the bare factory, no stream adapters attached: import parser from 'stream-csv-as-json/core/parser.js';"
     },
     {
       "id": 8,
@@ -388,7 +388,7 @@
       "title": "Migration from 2.x to 3.x",
       "heading": "Web Streams",
       "anchor": "web-streams",
-      "text": "Every component now also runs on Web Streams. Import the browser-safe /web entry and use .asWebStream() (or let stream-chain/web's chain() wrap the factory): import {chain} from 'stream-chain/web'; import parser from 'stream-csv-as-json/web/parser.js'; import asObjects from 'stream-csv-as-json/web/as-objects.js'; const response = await fetch('/data.csv'); const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser(), asObjects()]); for await (const token of pipeline.readable) { if (token.name === 'endObject') console.log('row'); } The /web entry pulls in no node: and is browser-safe. asObjects adds .withParserAsWebStream()."
+      "text": "Every component now also runs on Web Streams. Import the browser-safe /web entry and use .asWebStream() (or let stream-chain/web's chain() wrap the factory): import {chain} from 'stream-chain/web'; import parser from 'stream-csv-as-json/web/parser.js'; import asObjects from 'stream-csv-as-json/web/as-objects.js'; const response = await fetch('/data.csv'); const pipeline = chain([response.body, parser(), asObjects()]); for await (const token of pipeline.readable) { if (token.name === 'endObject') console.log('row'); } The /web entry pulls in no node: and is browser-safe. asObjects adds .withParserAsWebStream()."
     },
     {
       "id": 48,
@@ -924,7 +924,7 @@
       "title": "parser",
       "heading": "Usage",
       "anchor": "usage",
-      "text": "As a function in a chain() pipeline: import chain from 'stream-chain'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('data.csv'), parser()]); pipeline.on('data', token => console.log(token.name, token.value)); As a Node.js Duplex stream: import fs from 'node:fs'; fs.createReadStream('data.csv') .pipe(parser.asStream()) .on('data', token => console.log(token.name, token.value)); As a Web TransformStream (browser or any Web Streams runtime): import {chain} from 'stream-chain/web'; import parser from 'stream-csv-as-json/web/parser.js'; const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser()]); for await (const token of pipeline.readable) console.log(token.name, token.value);"
+      "text": "As a function in a chain() pipeline: import chain from 'stream-chain'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('data.csv'), parser()]); pipeline.on('data', token => console.log(token.name, token.value)); As a Node.js Duplex stream: import fs from 'node:fs'; fs.createReadStream('data.csv') .pipe(parser.asStream()) .on('data', token => console.log(token.name, token.value)); As a Web TransformStream (browser or any Web Streams runtime): import {chain} from 'stream-chain/web'; import parser from 'stream-csv-as-json/web/parser.js'; const pipeline = chain([response.body, parser()]); for await (const token of pipeline.readable) console.log(token.name, token.value); Pass the response bytes straight to the parser: it decodes UTF-8 and drops one leading byte-order mark itself. A TextDecoderStream in front drops a second one."
     },
     {
       "id": 115,
@@ -932,7 +932,7 @@
       "title": "parser",
       "heading": "Options",
       "anchor": "options",
-      "text": "All options are optional. Option Type Default Description --------------- ------- ------- ------------------------------------------------------- packStrings boolean true Emit stringValue tokens with the complete field value packValues boolean — Alias for packStrings streamStrings boolean true Emit startString/stringChunk/endString tokens streamValues boolean — Alias for streamStrings separator string ',' Field separator character ignoreBOM boolean false Keep a leading byte-order mark instead of dropping it If packStrings is false, streamStrings is forced to true — at least one representation must be emitted."
+      "text": "All options are optional. Option Type Default Description --------------- ------- ------- ------------------------------------------------------- packStrings boolean true Emit stringValue tokens with the complete field value packValues boolean — Alias for packStrings streamStrings boolean true Emit startString/stringChunk/endString tokens streamValues boolean — Alias for streamStrings separator string ',' Field separator, one or more characters ignoreBOM boolean false Keep a leading byte-order mark instead of dropping it If packStrings is false, streamStrings is forced to true — at least one representation must be emitted."
     },
     {
       "id": 116,
@@ -956,7 +956,7 @@
       "title": "parser",
       "heading": "CSV parsing rules",
       "anchor": "csv-parsing-rules",
-      "text": "Follows RFC 4180. Quoted fields: \"\" escapes to \", embedded separators and newlines are preserved. Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work. One leading byte-order mark (U+FEFF) is dropped, whether the input is bytes or strings, unless ignoreBOM is set. A second U+FEFF stays in the first field. A surrogate pair is never split between two stringChunk tokens. A sink that encodes each chunk on its own, such as a Node fs.WriteStream, writes the character instead of two U+FFFD replacement characters. The value state takes a charCodeAt whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex (/y flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set."
+      "text": "Follows RFC 4180. Quoted fields: \"\" escapes to \", embedded separators and newlines are preserved. Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work. A separator can be several characters long, such as ||. An unquoted field may hold its characters, but not the whole separator. Where the text next to a separator makes the split ambiguous (a|||b with ||), the earliest separator wins (a, then |b). Choosing the separator makes that ambiguity yours: quote a field that ends with the separator's first characters. One leading byte-order mark (U+FEFF) is dropped, whether the input is bytes or strings, unless ignoreBOM is set. A second U+FEFF stays in the first field. A surrogate pair is never split between two stringChunk tokens. A sink that encodes each chunk on its own, such as a Node fs.WriteStream, writes the character instead of two U+FFFD replacement characters. The value state takes a charCodeAt whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex (/y flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set."
     },
     {
       "id": 119,
@@ -1012,7 +1012,7 @@
       "title": "stringer",
       "heading": "Options",
       "anchor": "options",
-      "text": "All options are optional. Option Type Default Description ----------------- ------- -------- ------------------------------------------------------------------------------------ useStringValues boolean false Use stringValue tokens instead of streamed tokens useValues boolean — Alias for useStringValues separator string ',' Field separator character rowTerminator string '\\r\\n' Row terminator string. CRLF per RFC 4180; override with '\\n' for Unix-style output"
+      "text": "All options are optional. Option Type Default Description ----------------- ------- -------- ------------------------------------------------------------------------------------ useStringValues boolean false Use stringValue tokens instead of streamed tokens useValues boolean — Alias for useStringValues separator string ',' Field separator, one or more characters rowTerminator string '\\r\\n' Row terminator string. CRLF per RFC 4180; override with '\\n' for Unix-style output"
     },
     {
       "id": 126,
@@ -1036,7 +1036,7 @@
       "title": "stringer",
       "heading": "Value mode",
       "anchor": "value-mode",
-      "text": "When useStringValues is true, consumes stringValue tokens instead. Quotes only when necessary — when a field value contains the separator, \", \\r, or \\n. This produces cleaner output but requires the upstream to emit packed values. In value mode, streamed tokens (startString/stringChunk/endString) are ignored."
+      "text": "When useStringValues is true, consumes stringValue tokens instead. Quotes only when necessary — when a field value contains the separator, \", \\r, or \\n, or when it is the only field of its row and is empty. The parser reads a blank line as a row of no fields, so a row of one empty field is written as \"\". This produces cleaner output but requires the upstream to emit packed values. In value mode, streamed tokens (startString/stringChunk/endString) are ignored."
     },
     {
       "id": 129,

@@ -51,7 +51,7 @@ All options are optional.
 | ----------------- | ------- | -------- | ------------------------------------------------------------------------------------ |
 | `useStringValues` | boolean | `false`  | Use `stringValue` tokens instead of streamed tokens                                  |
 | `useValues`       | boolean | —        | Alias for `useStringValues`                                                          |
-| `separator`       | string  | `','`    | Field separator character                                                            |
+| `separator`       | string  | `','`    | Field separator, one or more characters                                              |
 | `rowTerminator`   | string  | `'\r\n'` | Row terminator string. CRLF per RFC 4180; override with `'\n'` for Unix-style output |
 
 ## Modes
@@ -71,7 +71,8 @@ parser default).
 ### Value mode
 
 When `useStringValues` is `true`, consumes `stringValue` tokens instead. **Quotes only when necessary** — when a field value contains the separator, `"`, `\r`,
-or `\n`. This produces cleaner output but requires the upstream to emit packed values.
+or `\n`, or when it is the only field of its row and is empty. The parser reads a blank line as a row of no fields, so a row of one empty field is written as
+`""`. This produces cleaner output but requires the upstream to emit packed values.
 
 In value mode, streamed tokens (`startString`/`stringChunk`/`endString`) are ignored.
 

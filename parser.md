@@ -53,9 +53,12 @@ As a Web `TransformStream` (browser or any Web Streams runtime):
 import {chain} from 'stream-chain/web';
 import parser from 'stream-csv-as-json/web/parser.js';
 
-const pipeline = chain([response.body.pipeThrough(new TextDecoderStream()), parser()]);
+const pipeline = chain([response.body, parser()]);
 for await (const token of pipeline.readable) console.log(token.name, token.value);
 ```
+
+Pass the response bytes straight to the parser: it decodes UTF-8 and drops one leading byte-order mark itself. A `TextDecoderStream` in front drops a second
+one.
 
 ## Options
 
@@ -67,7 +70,7 @@ All options are optional.
 | `packValues`    | boolean | —       | Alias for `packStrings`                                 |
 | `streamStrings` | boolean | `true`  | Emit `startString`/`stringChunk`/`endString` tokens     |
 | `streamValues`  | boolean | —       | Alias for `streamStrings`                               |
-| `separator`     | string  | `','`   | Field separator character                               |
+| `separator`     | string  | `','`   | Field separator, one or more characters                 |
 | `ignoreBOM`     | boolean | `false` | Keep a leading byte-order mark instead of dropping it   |
 
 If `packStrings` is `false`, `streamStrings` is forced to `true` — at least one representation must be emitted.
@@ -111,6 +114,9 @@ Three configurations are supported:
 - Follows [RFC 4180](http://tools.ietf.org/html/rfc4180).
 - Quoted fields: `""` escapes to `"`, embedded separators and newlines are preserved.
 - Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work.
+- A separator can be several characters long, such as `||`. An unquoted field may hold its characters, but not the whole separator. Where the text next to a
+  separator makes the split ambiguous (`a|||b` with `||`), the earliest separator wins (`a`, then `|b`). Choosing the separator makes that ambiguity yours:
+  quote a field that ends with the separator's first characters.
 - One leading byte-order mark (`U+FEFF`) is dropped, whether the input is bytes or strings, unless `ignoreBOM` is set. A second `U+FEFF` stays in the first
   field.
 - A surrogate pair is never split between two `stringChunk` tokens. A sink that encodes each chunk on its own, such as a Node `fs.WriteStream`, writes the
