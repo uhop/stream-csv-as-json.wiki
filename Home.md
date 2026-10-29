@@ -2,8 +2,7 @@
 
 # stream-csv-as-json
 
-[![Node.js CI][node-ci-img]][node-ci-url]
-[![NPM version][npm-img]][npm-url]
+[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url]
 
 [npm-img]: https://img.shields.io/npm/v/stream-csv-as-json.svg
 [npm-url]: https://npmjs.org/package/stream-csv-as-json
@@ -12,7 +11,9 @@
 
 # Search
 
-&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-csv-as-json)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-csv-as-json&type=wikis).
+&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-csv-as-json)** &mdash; ranked, deep-linked search via
+[wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback:
+[GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-csv-as-json&type=wikis).
 
 # Documentation
 
@@ -44,15 +45,20 @@
 
 # About
 
-`stream-csv-as-json` is a micro-library of stream components for building custom CSV processing pipelines with a minimal memory footprint, on **Node.js or Web Streams**. It can parse CSV files far exceeding available memory by streaming individual primitives using a SAX-inspired token API.
+`stream-csv-as-json` is a micro-library of stream components for building custom CSV processing pipelines with a minimal memory footprint, on **Node.js or Web
+Streams**. It can parse CSV files far exceeding available memory by streaming individual primitives using a SAX-inspired token API.
 
-It is a companion library for [stream-json](https://www.npmjs.com/package/stream-json) and [stream-chain](https://www.npmjs.com/package/stream-chain), fully compatible with them. All components are substrate-free factory functions returning flushable closures, composed via `stream-chain`; each carries `.asStream()` (Node.js `Duplex`) and `.asWebStream()` (Web `TransformStream`-shaped pair). ESM-only, Node.js 22+.
+It is a companion library for [stream-json](https://www.npmjs.com/package/stream-json) and [stream-chain](https://www.npmjs.com/package/stream-chain), fully
+compatible with them. All components are substrate-free factory functions returning flushable closures, composed via `stream-chain`; each carries `.asStream()`
+(Node.js `Duplex`) and `.asWebStream()` (Web `TransformStream`-shaped pair). ESM-only, Node.js 22+.
 
-The parser produces `{name, value}` tokens that are **fully compatible with the `stream-json` token protocol**. This means you can use `stream-json` utilities downstream — filters, streamers (like `streamValues`), and other components work seamlessly with CSV token streams.
+The parser produces `{name, value}` tokens that are **fully compatible with the `stream-json` token protocol**. This means you can use `stream-json` utilities
+downstream — filters, streamers (like `streamValues`), and other components work seamlessly with CSV token streams.
 
 ## Features
 
-- Parse CSV files compliant with [RFC 4180](http://tools.ietf.org/html/rfc4180) — quoted fields, embedded newlines. Reads CRLF, LF, and bare CR row terminators; strips a leading UTF-8 BOM.
+- Parse CSV files compliant with [RFC 4180](http://tools.ietf.org/html/rfc4180) — quoted fields, embedded newlines. Reads CRLF, LF, and bare CR row terminators;
+  strips a leading UTF-8 BOM.
 - Customizable field separator (comma, tab, pipe, etc.).
 - Stream individual field values piece-wise for minimal memory use.
 - Convert rows to object token streams using the first row as field names.
@@ -129,7 +135,8 @@ import parser from 'stream-csv-as-json/core/parser.js';
 | [Main module](Main-module)             | `stream-csv-as-json`                      | Parser + `emit()` for event-based processing          |
 | [file components](file-components)     | `stream-csv-as-json/file/parser.js`       | Node-only: file path → tokens → file                  |
 
-Each component is a factory function: call it to get a flushable function for use in `chain()`, use `.asStream()` for a Node.js `Duplex`, or `.asWebStream()` for a Web `{readable, writable}` pair.
+Each component is a factory function: call it to get a flushable function for use in `chain()`, use `.asStream()` for a Node.js `Duplex`, or `.asWebStream()`
+for a Web `{readable, writable}` pair.
 
 ## Token protocol
 
@@ -144,7 +151,8 @@ The parser represents CSV as a stream of `{name, value}` tokens:
 | `endString`   | —      | End of a field value          |
 | `stringValue` | string | Complete field value (packed) |
 
-By default both streamed (`startString`/`stringChunk`/`endString`) and packed (`stringValue`) tokens are emitted. This is controlled by packing and streaming options — see [parser](parser) for details.
+By default both streamed (`startString`/`stringChunk`/`endString`) and packed (`stringValue`) tokens are emitted. This is controlled by packing and streaming
+options — see [parser](parser) for details.
 
 After [as-objects](as‐objects), additional tokens appear:
 
@@ -235,9 +243,12 @@ See [Performance](Performance) for tips on optimizing pipelines.
 
 ## V1 documentation
 
-Documentation for the 1.x API is preserved with a `V1` prefix:
-[V1-Home](V1-Home) · [V1-Parser](V1-Parser) · [V1-AsObjects](V1-AsObjects) · [V1-Stringer](V1-Stringer) · [V1-Main-module](V1-Main-module) · [V1-Performance](V1-Performance)
+Documentation for the 1.x API is preserved with a `V1` prefix: [V1-Home](V1-Home) · [V1-Parser](V1-Parser) · [V1-AsObjects](V1-AsObjects) ·
+[V1-Stringer](V1-Stringer) · [V1-Main-module](V1-Main-module) · [V1-Performance](V1-Performance)
 
 ## Credits
 
-The test file `tests/data/sample.csv.gz` is `Master.csv` from [Lahman's Baseball Database 2012](http://seanlahman.com/baseball-archive/statistics/). The file is copyrighted by Sean Lahman. It is used here under a Creative Commons Attribution-ShareAlike 3.0 Unported License. In order to test all features of the CSV parser, the file was minimally modified: row #1000 has a CRLF inserted in a value, row #1001 has a double quote inserted in a value, then the file was compressed by gzip.
+The test file `tests/data/sample.csv.gz` is `Master.csv` from [Lahman's Baseball Database 2012](http://seanlahman.com/baseball-archive/statistics/). The file is
+copyrighted by Sean Lahman. It is used here under a Creative Commons Attribution-ShareAlike 3.0 Unported License. In order to test all features of the CSV
+parser, the file was minimally modified: row #1000 has a CRLF inserted in a value, row #1001 has a double quote inserted in a value, then the file was
+compressed by gzip.

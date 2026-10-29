@@ -1,6 +1,7 @@
 # stringer
 
-`stringer` converts a CSV token stream back into CSV text. If [parser](parser) is analogous to `JSON.parse()`, then `stringer` is analogous to `JSON.stringify()` — but for CSV.
+`stringer` converts a CSV token stream back into CSV text. If [parser](parser) is analogous to `JSON.parse()`, then `stringer` is analogous to
+`JSON.stringify()` — but for CSV.
 
 `stringer(options)` is a factory function returning a flushable function for use in [stream-chain](https://www.npmjs.com/package/stream-chain) pipelines.
 
@@ -57,13 +58,16 @@ All options are optional.
 
 ### Stream mode (default)
 
-Consumes `startString`/`stringChunk`/`endString` tokens. **Always quotes** every field (wraps in `"`), escaping `"` as `""`. This is the safest mode — it preserves all values exactly.
+Consumes `startString`/`stringChunk`/`endString` tokens. **Always quotes** every field (wraps in `"`), escaping `"` as `""`. This is the safest mode — it
+preserves all values exactly.
 
-When `useStringValues` is `false`, `stringValue` tokens are ignored. This is the correct mode when the upstream emits both streamed and packed tokens (the parser default).
+When `useStringValues` is `false`, `stringValue` tokens are ignored. This is the correct mode when the upstream emits both streamed and packed tokens (the
+parser default).
 
 ### Value mode
 
-When `useStringValues` is `true`, consumes `stringValue` tokens instead. **Quotes only when necessary** — when a field value contains the separator, `"`, `\r`, or `\n`. This produces cleaner output but requires the upstream to emit packed values.
+When `useStringValues` is `true`, consumes `stringValue` tokens instead. **Quotes only when necessary** — when a field value contains the separator, `"`, `\r`,
+or `\n`. This produces cleaner output but requires the upstream to emit packed values.
 
 In value mode, streamed tokens (`startString`/`stringChunk`/`endString`) are ignored.
 
@@ -79,7 +83,8 @@ In value mode, streamed tokens (`startString`/`stringChunk`/`endString`) are ign
 
 - Fields are separated by the configured `separator` (default: `,`).
 - Rows are terminated with the configured `rowTerminator` (default: `\r\n` per RFC 4180).
-- Object tokens (`startObject`, `endObject`, `startKey`, `endKey`, `keyValue`) are silently ignored. However, `stringer` relies on `startArray`/`endArray` for row boundaries, so it is **not** designed for [as-objects](as‐objects) output — use it directly after the parser.
+- Object tokens (`startObject`, `endObject`, `startKey`, `endKey`, `keyValue`) are silently ignored. However, `stringer` relies on `startArray`/`endArray` for
+  row boundaries, so it is **not** designed for [as-objects](as‐objects) output — use it directly after the parser.
 
 ## API summary
 

@@ -1,6 +1,7 @@
 # utils/with-parser
 
-`withParser` is a CSV-specific utility that composes the [parser](parser) with another component into a single pipeline. It is used internally by [as-objects](as‐objects) to provide `.withParser()` and `.withParserAsStream()`.
+`withParser` is a CSV-specific utility that composes the [parser](parser) with another component into a single pipeline. It is used internally by
+[as-objects](as‐objects) to provide `.withParser()` and `.withParserAsStream()`.
 
 ## Import
 

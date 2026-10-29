@@ -1,6 +1,7 @@
 # Main module
 
-The main module creates a [parser](parser) Duplex stream decorated with `emit()` from [stream-json](https://www.npmjs.com/package/stream-json). This lets you listen for token types as named events instead of inspecting `data` objects.
+The main module creates a [parser](parser) Duplex stream decorated with `emit()` from [stream-json](https://www.npmjs.com/package/stream-json). This lets you
+listen for token types as named events instead of inspecting `data` objects.
 
 ## Import
 
@@ -14,7 +15,8 @@ The `parser` factory is also available as a named export:
 import {parser} from 'stream-csv-as-json';
 ```
 
-The `emit()` event sugar is Node-only. On Web Streams, import `stream-csv-as-json/web` — its default export is `parser.asWebStream` (a `{readable, writable}` pair); subscribe to tokens by draining `pipeline.readable`.
+The `emit()` event sugar is Node-only. On Web Streams, import `stream-csv-as-json/web` — its default export is `parser.asWebStream` (a `{readable, writable}`
+pair); subscribe to tokens by draining `pipeline.readable`.
 
 ## Usage
 
@@ -59,7 +61,8 @@ chain([fs.createReadStream('data.csv'), parser(), token => console.log(token)]);
 
 ### `make(options)`
 
-Takes optional [parser options](parser#options) and returns a Duplex stream with `emit()` applied. The stream emits named events for each token type (`startArray`, `endArray`, `startString`, `endString`, `stringChunk`, `stringValue`).
+Takes optional [parser options](parser#options) and returns a Duplex stream with `emit()` applied. The stream emits named events for each token type
+(`startArray`, `endArray`, `startString`, `endString`, `stringChunk`, `stringValue`).
 
 ### `parser` (named export)
 

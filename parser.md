@@ -1,8 +1,10 @@
 # parser
 
-The parser is the core of the package. It consumes CSV text and produces a stream of `{name, value}` tokens using a SAX-inspired protocol compatible with [stream-json](https://www.npmjs.com/package/stream-json).
+The parser is the core of the package. It consumes CSV text and produces a stream of `{name, value}` tokens using a SAX-inspired protocol compatible with
+[stream-json](https://www.npmjs.com/package/stream-json).
 
-`parser(options)` is a factory function returning a flushable function for use in [stream-chain](https://www.npmjs.com/package/stream-chain) pipelines. It is composed with `fixUtf8Stream()` to handle split multi-byte characters at chunk boundaries.
+`parser(options)` is a factory function returning a flushable function for use in [stream-chain](https://www.npmjs.com/package/stream-chain) pipelines. It is
+composed with `fixUtf8Stream()` to handle split multi-byte characters at chunk boundaries.
 
 ## Import
 
@@ -71,7 +73,8 @@ If `packStrings` is `false`, `streamStrings` is forced to `true` — at least on
 
 ### Option resolution
 
-Both `packValues`/`packStrings` and `streamValues`/`streamStrings` follow the same pattern: the generic alias (`packValues`, `streamValues`) is applied first, then the specific option (`packStrings`, `streamStrings`) overrides it.
+Both `packValues`/`packStrings` and `streamValues`/`streamStrings` follow the same pattern: the generic alias (`packValues`, `streamValues`) is applied first,
+then the specific option (`packStrings`, `streamStrings`) overrides it.
 
 | Supplied options                             | `packStrings` | `streamStrings` |
 | -------------------------------------------- | ------------- | --------------- |
@@ -83,7 +86,8 @@ Both `packValues`/`packStrings` and `streamValues`/`streamStrings` follow the sa
 
 ## Token stream
 
-The parser produces a stream of `{name, value}` tokens using the **same protocol as `stream-json`**. This means the output is fully compatible with `stream-json` utilities — you can use filters, streamers, and other components downstream.
+The parser produces a stream of `{name, value}` tokens using the **same protocol as `stream-json`**. This means the output is fully compatible with
+`stream-json` utilities — you can use filters, streamers, and other components downstream.
 
 Each row is represented as an array of string values:
 
@@ -107,14 +111,16 @@ Three configurations are supported:
 - Quoted fields: `""` escapes to `"`, embedded separators and newlines are preserved.
 - Row terminator acceptance is lenient — CRLF (RFC 4180), LF, and bare CR all work.
 - A leading UTF-8 BOM (`U+FEFF`) at the very start of the input is stripped.
-- The value state takes a `charCodeAt` whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex (`/y` flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set.
+- The value state takes a `charCodeAt` whole-field fast path (unquoted and quoted fields whose terminator is already buffered), falling back to the sticky-regex
+  (`/y` flag) machine for cross-chunk, empty-field, and multi-char-separator cases. Each parser instance owns its own pattern set.
 
 ## Errors
 
 The parser throws on malformed quoted values:
 
 - `"Parser cannot parse input: expected a quoted value"` — input ends mid-quote (unterminated quoted field).
-- `"Parser cannot parse input: unexpected character after a quoted value"` — content other than the separator, CR, LF, or another `"` appears immediately after a closing `"`.
+- `"Parser cannot parse input: unexpected character after a quoted value"` — content other than the separator, CR, LF, or another `"` appears immediately after
+  a closing `"`.
 
 Errors propagate through `stream-chain` as a normal stream `'error'` event.
 
@@ -126,4 +132,5 @@ Errors propagate through `stream-chain` as a normal stream `'error'` event.
 | `parser.asStream(options)`    | Node Duplex stream              | Writable: text, Readable: object mode |
 | `parser.asWebStream(options)` | Web `{readable, writable}` pair | Web Streams substrate                 |
 
-> `.asWebStream` is attached on the Node entry too; the `/web` entry carries only `.asWebStream`. The `/core` entry (`stream-csv-as-json/core/parser.js`) is the substrate-free factory with no adapters.
+> `.asWebStream` is attached on the Node entry too; the `/web` entry carries only `.asWebStream`. The `/core` entry (`stream-csv-as-json/core/parser.js`) is the
+> substrate-free factory with no adapters.

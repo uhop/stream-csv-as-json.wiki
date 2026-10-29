@@ -67,11 +67,13 @@ All options are optional.
 
 If `packKeys` is `false`, `streamKeys` is forced to `true`.
 
-`useStringValues` / `useValues` are accepted but deprecated no-ops — kept only for backward compatibility. The header collector auto-detects the parser's mode (stream tokens or packed `stringValue`), so no explicit hint is needed.
+`useStringValues` / `useValues` are accepted but deprecated no-ops — kept only for backward compatibility. The header collector auto-detects the parser's mode
+(stream tokens or packed `stringValue`), so no explicit hint is needed.
 
 ### `fieldPrefix`
 
-When a data row has more columns than the header row, missing field names are generated as `fieldPrefix + index` (zero-based). For example, with header `a,b` and data `1,2,3,4`:
+When a data row has more columns than the header row, missing field names are generated as `fieldPrefix + index` (zero-based). For example, with header `a,b`
+and data `1,2,3,4`:
 
 - Fields: `a`, `b`, `field2`, `field3`
 
