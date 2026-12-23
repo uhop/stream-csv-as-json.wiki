@@ -9,6 +9,9 @@
 [node-ci-img]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml/badge.svg
 [node-ci-url]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml
 
+**Intended input:** data you own or trust, such as exports, database dumps, logs, and files your own systems produce. `stream-csv-as-json` isn't designed for
+CSV from the open internet or from untrusted users.
+
 # Search
 
 &#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-csv-as-json)** &mdash; ranked, deep-linked search via

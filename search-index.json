@@ -12,7 +12,7 @@
       "title": "stream-csv-as-json",
       "heading": "stream-csv-as-json",
       "anchor": "stream-csv-as-json",
-      "text": "[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url] [npm-img]: https://img.shields.io/npm/v/stream-csv-as-json.svg [npm-url]: https://npmjs.org/package/stream-csv-as-json [node-ci-img]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml/badge.svg [node-ci-url]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml"
+      "text": "[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url] [npm-img]: https://img.shields.io/npm/v/stream-csv-as-json.svg [npm-url]: https://npmjs.org/package/stream-csv-as-json [node-ci-img]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml/badge.svg [node-ci-url]: https://github.com/uhop/stream-csv-as-json/actions/workflows/tests.yml Intended input: data you own or trust, such as exports, database dumps, logs, and files your own systems produce. stream-csv-as-json isn't designed for CSV from the open internet or from untrusted users."
     },
     {
       "id": 1,
